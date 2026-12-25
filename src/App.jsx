@@ -1,37 +1,68 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AGES, LOOK, blank, draw, hush, key } from './engine.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { api } from './api.js';
+import { AGES, DAY, LOOK, blank, draw, hush, key, passed, peso } from './engine.js';
+import { PRICES, SELL, TRIAL_DAYS } from '../shared/plans.js';
+import { Icon } from './art.jsx';
 import { Ctx } from './ui.jsx';
 import { Home, Levels, Subject } from './screens/Home.jsx';
 import Lesson from './screens/Lesson.jsx';
 import { Run, Result } from './screens/Run.jsx';
 import { Mock, MockStart, MockResult } from './screens/Mock.jsx';
+import Auth from './screens/Auth.jsx';
+import { Account, Checkout, Plans } from './screens/Account.jsx';
+import Owner from './screens/Owner.jsx';
+import { Privacy, Terms } from './screens/Legal.jsx';
 
-const SCREENS = { home: Home, levels: Levels, subject: Subject, lesson: Lesson, run: Run, result: Result, mockstart: MockStart, mock: Mock, mockresult: MockResult };
-const FULL = ['home', 'levels', 'subject'];
+const SCREENS = { home: Home, levels: Levels, subject: Subject, lesson: Lesson, run: Run, result: Result, mockstart: MockStart, mock: Mock, mockresult: MockResult, auth: Auth, account: Account, plans: Plans, checkout: Checkout, owner: Owner, privacy: Privacy, terms: Terms };
+const FULL = ['home', 'levels', 'subject'], PLAIN = ['auth', 'account', 'plans', 'checkout', 'owner', 'privacy', 'terms'], MEMBER = ['account', 'checkout', 'owner'];
 const STORE = 'little-shelf';
 const load = () => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(STORE)) }; } catch { return blank(); } };
 
 export default function App() {
-  const [P, setP] = useState(load), [view, setView] = useState({ name: 'home' });
+  const [P, setP] = useState(load), [me, setMe] = useState(undefined), [view, setView] = useState({ name: 'home' }), [saved, setSaved] = useState(true);
+  const dirty = useRef(false), last = useRef(P), off = useRef(0), who = useRef(null); last.current = P; who.current = me;
   useEffect(() => { try { localStorage.setItem(STORE, JSON.stringify(P)); } catch {} }, [P]);
-  const change = useCallback(fn => setP(p => { const n = structuredClone(p); fn(n); return n; }), []);
+
+  // After logging in, scores earned before logging in are kept too
+  const enter = useCallback(d => {
+    off.current = d.now - Date.now(); setMe(d);
+    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
+  }, []);
+  const refresh = useCallback(async () => { const d = await api('GET', '/me'); off.current = d.now - Date.now(); setMe(d); return d; }, []);
+  // The lessons work even when log-in is not available
+  useEffect(() => { api('GET', '/me').then(enter).catch(() => setMe(null)); }, [enter]);
+  const push = useCallback(async keep => { if (!dirty.current || !who.current) return; dirty.current = false; try { const { by, ...p } = last.current; await api('POST', '/progress', p, keep); setSaved(true); } catch (e) { if (e.status === 401) setMe(null); else { dirty.current = true; setSaved(false); } } }, []);
+  useEffect(() => { if (!me || !dirty.current) return; const t = setTimeout(() => push(), 1200); return () => clearTimeout(t); }, [P, me, push]);
+  useEffect(() => { if (saved) return; const t = setInterval(() => push(), 8000); return () => clearInterval(t); }, [saved, push]);
+  useEffect(() => { const h = () => { if (document.hidden) push(true); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, [push]);
+
+  const change = useCallback(fn => { dirty.current = true; setP(p => { const n = structuredClone(p); fn(n); return n; }); }, []);
   const go = useCallback((name, p = {}) => { hush(); setView({ name, ...p, id: Math.random() }); scrollTo(0, 0); }, []);
-  const a = AGES[P.at] ? P.at : 7, start0 = view.name === 'levels' || (view.name === 'home' && P.at == null);
-  const app = useMemo(() => ({
-    P, a, g: AGES[a], go, change,
-    open: (s, c) => go('lesson', { s, c }),
-    start: (mode, s, c) => {
-      if (mode === 'fix') { const w = P.wrong.filter(x => x.a === a).slice(-10).reverse().map(x => x.it); return w.length ? go('run', { mode, items: w, len: w.length }) : go('home'); }
-      const ch = AGES[a].sub[s].ch[c];
-      if (mode === 'prac') return go('run', { mode, s, c, items: draw(ch, 5), len: 5 });
-      change(p => { const k = key(a, s, c); p.tries[k] = (p.tries[k] || 0) + 1; }); go('run', { mode, s, c, items: draw(ch, AGES[a].len + 1), len: AGES[a].len });
-    },
-  }), [P, a, go, change]);
-  useEffect(() => { document.documentElement.dataset.lv = start0 ? 'shelf' : LOOK[a]; }, [start0, a]);
-  const Screen = SCREENS[view.name];
+  const a = AGES[P.at] ? P.at : 7, start0 = view.name === 'levels' || (view.name === 'home' && P.at == null), plain = PLAIN.includes(view.name);
+  const app = useMemo(() => {
+    const now = Date.now() + off.current, ends = l => { const t = me ? Object.entries(me.plans).filter(([p]) => +p === l || (+p < 6 && l < +p)).map(([, t]) => t) : []; return Math.max(0, ...t); };
+    const trial = me ? Math.max(0, Math.ceil((me.start + TRIAL_DAYS * DAY - now) / DAY)) : 0, active = l => ends(l) > now, locked = SELL.includes(a) && !trial && !active(a);
+    const free = (s, c) => !locked || c === 0 || passed(P, key(a, s, c)); // Chapter 1 and passed chapters are always free
+    const gate = () => me ? go('checkout', { level: a, ended: true }) : go('auth', { why: true });
+    const note = !SELL.includes(a) || me === undefined ? null : !me ? <p className="note"><Icon i="lock" /><span>Chapter 1 of every subject is free. <button className="link" onClick={() => go('auth')}>Create an account</button> to open everything free for {TRIAL_DAYS} days.</span></p>
+      : active(a) ? null : trial ? <p className="note"><Icon i="clock" /><span>Free trial: {trial} day{trial === 1 ? '' : 's'} left. <button className="link" onClick={() => go('plans')}>See plans</button></span></p>
+      : <p className="note"><Icon i="lock" /><span>Your free trial has ended. <button className="link" onClick={() => go('checkout', { level: a })}>Open every chapter for {peso(PRICES[a])}</button></span></p>;
+    return { P, a, g: AGES[a], me, go, change, enter, refresh, setMe, trial, active, ends, locked, free, gate, note, now,
+      open: (s, c) => free(s, c) ? go('lesson', { s, c }) : gate(),
+      start: (mode, s, c) => {
+        if (mode === 'fix') { const w = P.wrong.filter(x => x.a === a).slice(-10).reverse().map(x => x.it); return w.length ? go('run', { mode, items: w, len: w.length }) : go('home'); }
+        if (!free(s, c)) return gate();
+        const ch = AGES[a].sub[s].ch[c]; if (mode === 'prac') return go('run', { mode, s, c, items: draw(ch, 5), len: 5 });
+        change(p => { const k = key(a, s, c); p.tries[k] = (p.tries[k] || 0) + 1; }); go('run', { mode, s, c, items: draw(ch, AGES[a].len + 1), len: AGES[a].len });
+      },
+      leave: async call => { if (call) { await push(); try { await api('POST', '/logout', {}); } catch {} } dirty.current = false; setMe(null); setP(blank()); go('home'); } };
+  }, [P, a, me, go, change, enter, refresh, push]);
+  useEffect(() => { document.documentElement.dataset.lv = start0 ? 'shelf' : plain ? 'pro' : LOOK[a]; }, [start0, plain, a]);
+  const Screen = MEMBER.includes(view.name) && !me ? Auth : SCREENS[view.name];
   return <Ctx.Provider value={app}>
-    <header><div className="wrap row sp"><button className="logo" onClick={() => go('home')}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h7v19H3z" fill="#d3401f" /><path d="M11 9h6v15h-6z" fill="#ffc928" /><path d="M19 7l6-2 5 18-6 2z" fill="#1f5fbf" /><path d="M1 25h30v4H1z" fill="#8a4b22" /></svg>Little Shelf</button>{!start0 && <button className="chg" onClick={() => go('levels')}>Change level</button>}</div></header>
-    <main className={FULL.includes(view.name) ? '' : 'wrap body'}><Screen key={view.id} {...view} /></main>
-    <footer><div className="wrap"><p className="sm" style={{ margin: 0 }}>Your scores are saved only on this device.{(start0 || a > 5) && ' Civil Service lessons are independent practice material, not from or approved by the Civil Service Commission.'}</p></div></footer>
+    <header><div className="wrap row sp"><button className={'logo' + (start0 ? '' : ' mini')} aria-label="Little Shelf, home" onClick={() => go('home')}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h7v19H3z" fill="#d3401f" /><path d="M11 9h6v15h-6z" fill="#ffc928" /><path d="M19 7l6-2 5 18-6 2z" fill="#1f5fbf" /><path d="M1 25h30v4H1z" fill="#8a4b22" /></svg><span>Little Shelf</span></button>
+      <div className="row nav">{!start0 && P.at != null && <button className="chg" onClick={() => go('levels')}>Levels</button>}{me === undefined ? null : me ? <button className="acct" onClick={() => go('account')}><i>{me.user.name[0].toUpperCase()}</i>My account</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>
+    <main className={FULL.includes(view.name) ? '' : 'wrap body'}>{!saved && me && <p className="warn wrap" role="status">Your latest scores are not saved to your account yet. We will keep trying.</p>}<Screen key={view.id} {...view} /></main>
+    <footer><div className="wrap"><button className="link" onClick={() => go('plans')}>Plans</button><button className="link" onClick={() => go('privacy')}>Privacy</button><button className="link" onClick={() => go('terms')}>Terms</button>{(start0 || (a > 5 && !plain)) && <p className="sm" style={{ margin: 0 }}>Civil Service lessons are independent practice material, not from or approved by the Civil Service Commission.</p>}</div></footer>
   </Ctx.Provider>;
 }

@@ -8,6 +8,7 @@ export const COLORS = ['#d3401f', '#1f5fbf', '#26703a', '#6636b8', '#a3470f', '#
 export const MOCK_MIN = { 6: 44, 7: 51 };
 export const peso = n => '₱' + n.toLocaleString('en-PH');
 export const short = g => g.n.replace('Civil Service: ', '');
+export const date = t => new Date(t).toLocaleDateString('en-PH', { day: 'numeric', month: 'long', year: 'numeric' });
 export const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const key = (a, s, c) => `${a}-${s}-${c}`;
 export const passed = (P, k) => (P.best[k] || 0) >= AGES[+k[0]].need;
