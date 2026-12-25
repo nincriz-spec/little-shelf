@@ -1,0 +1,42 @@
+import { total } from './engine.js';
+// Pictures drawn in code, so they stay sharp on every screen
+const KIND = { Numbers: 'math', Math: 'math', Numerical: 'calc', Letters: 'book', English: 'book', Verbal: 'talk', My: 'plant', Science: 'plant', Analytical: 'link', Clerical: 'file', General: 'hall' };
+export const kind = n => KIND[n.split(' ')[0]] || 'book';
+const PRO = { talk: '#1c3f94', link: '#0b6670', calc: '#5b3a9b', file: '#8a4b16', hall: '#8f2f45' }, FUN = { math: '#1f5fbf', book: '#d3401f', plant: '#26703a' };
+export const tint = n => PRO[kind(n)] || FUN[kind(n)];
+const Y = '#ffd23f', W = '#fff', D = '#14213d';
+const ART = {
+  math: <><rect x="12" y="10" width="96" height="100" rx="12" fill={W} /><path d="M24 34h72M24 60h72M24 86h72" stroke="#b9c6e4" strokeWidth="4" />{[[32, 34, '#d3401f'], [50, 34, '#d3401f'], [88, 34, '#d3401f'], [32, 60, Y], [70, 60, Y], [88, 60, Y], [32, 86, '#26703a'], [50, 86, '#26703a'], [68, 86, '#26703a']].map(([x, y, c], i) => <g key={i}><circle cx={x} cy={y} r="10" fill={c} /><path d={`M${x - 5} ${y - 4}q2-3 5-3`} stroke="#ffffffb0" strokeWidth="2.5" fill="none" strokeLinecap="round" /></g>)}</>,
+  book: <><path d="M60 30Q36 14 8 22v72q28-8 52 8 24-16 52-8V22q-28-8-52 8z" fill={W} /><path d="M60 30v72" stroke="#c9d2e6" strokeWidth="4" /><path d="M22 78l12-36 12 36M27 66h14" stroke={D} strokeWidth="6" fill="none" strokeLinecap="round" strokeLinejoin="round" /><circle cx="82" cy="66" r="10" stroke={D} strokeWidth="6" fill="none" /><path d="M93 55v23" stroke={D} strokeWidth="6" strokeLinecap="round" /><path d="M96 10v26l-7-6-7 6V12z" fill={Y} /></>,
+  plant: <><path d="M60 80V40" stroke="#bfe8b0" strokeWidth="7" strokeLinecap="round" /><path d="M60 62Q24 66 18 30q36-4 42 32" fill="#9be08b" /><path d="M60 50q0-38 42-38 0 38-42 38" fill={W} /><path d="M34 76h52l-7 34H41z" fill="#f08a24" /><rect x="29" y="70" width="62" height="13" rx="5" fill={Y} /></>,
+  talk: <><path d="M14 16h66q8 0 8 8v32q0 8-8 8H44L26 80V64H14q-8 0-8-8V24q0-8 8-8z" fill={W} /><path d="M22 32h50M22 47h34" stroke={D} strokeWidth="6" strokeLinecap="round" /><path d="M100 44h6q8 0 8 8v32q0 8-8 8h-6v14L84 92H56q-8 0-8-8v-8l12-4h28q12 0 12-12z" fill={Y} /></>,
+  calc: <><rect x="22" y="8" width="76" height="104" rx="12" fill={W} /><rect x="33" y="19" width="54" height="22" rx="5" fill={D} />{[0, 1, 2].flatMap(r => [0, 1, 2].map(c => <rect key={r + '' + c} x={33 + c * 20} y={50 + r * 18} width="14" height="12" rx="3" fill={c === 2 ? Y : '#c9d2e6'} />))}</>,
+  link: <><path d="M30 32L90 30M30 32L58 88M90 30L58 88" stroke={W} strokeWidth="6" /><circle cx="30" cy="32" r="19" fill={W} /><rect x="73" y="13" width="34" height="34" rx="6" fill={Y} /><path d="M58 66l22 38H36z" fill="#9be0d6" strokeLinejoin="round" /></>,
+  file: <><rect x="28" y="12" width="60" height="60" rx="5" fill={W} /><path d="M40 28h36M40 41h26" stroke="#c9d2e6" strokeWidth="5" strokeLinecap="round" /><path d="M10 40q0-7 7-7h24l9 11h53q7 0 7 7v48q0 8-8 8H18q-8 0-8-8z" fill={Y} /><rect x="40" y="66" width="40" height="18" rx="4" fill={W} /></>,
+  hall: <><path d="M60 10l50 28v8H10v-8z" fill={Y} /><path d="M20 52h14v38H20zM43 52h14v38H43zM64 52h14v38H64zM87 52h14v38H87z" fill={W} /><path d="M12 94h96v14H12z" fill={W} /><circle cx="60" cy="32" r="6" fill={D} /></>,
+};
+export const Art = ({ n, ...p }) => <svg viewBox="0 0 120 120" aria-hidden="true" {...p}>{ART[kind(n)]}</svg>;
+const I = { play: <path d="M7 4.500v15l13-7.500z" fill="currentColor" stroke="none" />, pause: <path d="M8 5v14M16 5v14" />, again: <path d="M4 12a8 8 0 108-8H6m3-3L6 4l3 3" />, on: <path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6M20 6.500q4 5.5 0 11" />, off: <path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5" />, back: <path d="M15 5l-7 7 7 7" />, next: <path d="M9 5l7 7-7 7" />, check: <path d="M5 12.500l4.5 4.500L19 7" />, x: <path d="M6 6l12 12M18 6L6 18" />, clock: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7v5l3 2" /></>, star: <path d="M12 3l2.8 5.9 6.4.8-4.7 4.4 1.2 6.400L12 17.400l-5.7 3.1 1.2-6.400L2.8 9.700l6.4-.8z" fill="currentColor" stroke="none" />, book: <path d="M12 6Q8 3 3 4v14q5-1 9 2 4-3 9-2V4q-5-1-9 2zM12 6v14" /> };
+export const Icon = ({ i }) => <svg className="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[i]}</svg>;
+export const Ring = ({ v, of, children, label }) => <div className="ring" role="img" aria-label={label || `${v} of ${of}`}><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" pathLength="100" /><circle className="v" cx="50" cy="50" r="43" pathLength="100" strokeDasharray={`${of ? v / of * 100 : 0} 100`} style={v ? undefined : { display: 'none' }} /></svg><span aria-hidden="true">{children}</span></div>;
+export function Pip({ n, ...p }) {
+  const m = Math.min(n, 12), C = ['#d3401f', '#1f5fbf', '#26703a', '#6636b8'], x = 60 + m * 34, y = i => 75 + Math.round(Math.sin(i * .9) * 10);
+  return <svg viewBox={`0 0 ${x + 60} 125`} role="img" aria-label={`Pip the bookworm, ${n} chapters long`} {...p}>
+    <ellipse cx={(x + 60) / 2} cy="112" rx={(x + 40) / 2 - 6} ry="7" fill="#00000026" />
+    {Array.from({ length: m }, (_, i) => <g key={i}><circle cx={60 + i * 34} cy={y(i)} r="25" fill={C[i % 4]} /><path d={`M${44 + i * 34} ${y(i) - 8}q6-10 16-9`} stroke="#ffffff80" strokeWidth="5" fill="none" strokeLinecap="round" /></g>)}
+    <path d={`M${x - 12} 34q-4-18-14-20M${x + 12} 34q4-18 14-20`} stroke="#b85f0d" strokeWidth="4" fill="none" strokeLinecap="round" /><circle cx={x - 27} cy="13" r="6" fill="#ffd23f" /><circle cx={x + 27} cy="13" r="6" fill="#ffd23f" />
+    <circle cx={x} cy="68" r="38" fill="#f08a24" /><path d={`M${x - 24} 52q8-15 24-15`} stroke="#ffffff80" strokeWidth="6" fill="none" strokeLinecap="round" />
+    <circle cx={x - 12} cy="62" r="6" fill="#14213d" /><circle cx={x + 14} cy="62" r="6" fill="#14213d" /><circle cx={x - 10} cy="60" r="2" fill="#fff" /><circle cx={x + 16} cy="60" r="2" fill="#fff" /><circle cx={x - 22} cy="75" r="6" fill="#ff6f4d80" /><circle cx={x + 25} cy="75" r="6" fill="#ff6f4d80" /><path d={`M${x - 9} 77q11 13 22 0`} stroke="#14213d" strokeWidth="4" fill="none" strokeLinecap="round" />
+    {n >= 6 && <g fill="none" stroke="#14213d" strokeWidth="3"><circle cx={x - 12} cy="62" r="11" /><circle cx={x + 14} cy="62" r="11" /></g>}
+    {n >= 10 ? <path d={`M${x - 22} 36l-4-28 14 12 12-17 12 17 14-12-4 28z`} fill="#ffc928" /> : n >= 3 && <path d={`M${x - 20} 36L${x} 1l20 35z`} fill="#d3401f" />}
+  </svg>;
+}
+export const Scene = ({ P, children }) => <div className="scene"><svg className="bgs" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sk" x2="0" y2="1"><stop stopColor="#5fbdf0" /><stop offset="1" stopColor="#e3f6fb" /></linearGradient></defs><path fill="url(#sk)" d="M0 0h1200v400H0z" /><circle cx="800" cy="96" r="70" fill="#ffe27a80" /><circle cx="800" cy="96" r="46" fill="#ffd23f" />
+  <g fill="#fff"><path d="M940 150a26 26 0 0126-26 38 38 0 0170-8 30 30 0 0152 34z" /><path d="M655 74a14 14 0 0114-14 21 21 0 0139-3 16 16 0 0128 17z" opacity=".9" /></g>
+  <path fill="#b9e3ab" d="M0 300Q220 180 480 268T900 240t300 44v116H0z" /><path fill="#7fc97b" d="M0 345Q300 250 640 318t560-30v112H0z" />
+  <g><path d="M205 330v-52M985 318v-60" stroke="#8a4b22" strokeWidth="12" /><circle cx="205" cy="250" r="40" fill="#3f9150" /><circle cx="190" cy="240" r="20" fill="#59ab66" /><circle cx="985" cy="224" r="46" fill="#3f9150" /><circle cx="968" cy="212" r="23" fill="#59ab66" /></g>
+  <path fill="#57ab5c" d="M0 380q380-66 700-26t500-16v62H0z" /><g fill="#fff">{[[395, 372], [810, 366], [1040, 362], [150, 378], [640, 384]].map(([x, y]) => <g key={x}><circle cx={x - 5} cy={y} r="4" /><circle cx={x + 5} cy={y} r="4" /><circle cx={x} cy={y - 5} r="4" /><circle cx={x} cy={y + 5} r="4" /><circle cx={x} cy={y} r="3.5" fill="#ffd23f" /></g>)}</g></svg>
+  <div className="wrap say">{children}</div><Pip n={P ? total(P) : 4} className="pipin" /></div>;
+export const Confetti = () => <div className="conf" aria-hidden="true">{Array.from({ length: 26 }, (_, i) => <i key={i} style={{ left: (i * 37 % 100) + '%', background: ['#d3401f', '#1f5fbf', '#ffd23f', '#26703a', '#6636b8'][i % 5], animationDelay: (i * 7 % 12) / 10 + 's' }} />)}</div>;
+export const Stars = ({ n }) => <div className="stars" role="img" aria-label={`${n} of 3 stars`}>{[1, 2, 3].map(i => <span key={i} className={i <= n ? 'y' : ''}><Icon i="star" /></span>)}</div>;
