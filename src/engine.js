@@ -36,7 +36,7 @@ export function makeMock(a) {
   });
   return { a, items: mix(items), i: 0, end: Date.now() + MOCK_MIN[a] * 6e4, left: 0 };
 }
-export const blank = () => ({ age: null, at: null, best: {}, tries: {}, left: 0, wrong: [], mocks: [] });
+export const blank = () => ({ at: null, best: {}, tries: {}, left: 0, wrong: [], mocks: [] });
 export function addMiss(P, a, it) { if (a < 2 || P.wrong.some(w => w.a === a && w.it.q === it.q)) return; P.wrong.push({ a, it }); if (P.wrong.length > 50) P.wrong.shift(); }
 export function dropMiss(P, a, it) { P.wrong = P.wrong.filter(w => !(w.a === a && w.it.q === it.q)); }
 // ---- Voice ----

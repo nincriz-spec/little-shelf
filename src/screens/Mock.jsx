@@ -4,8 +4,8 @@ import { useLeave } from '../leave.js';
 import { Bar, Html, Title, useApp } from '../ui.jsx';
 import { Review } from './Run.jsx';
 export function MockStart() {
-  const { a, g, change, go, locked } = useApp();
-  return <div className="narrow"><Title>{short(g)} mock exam</Title><div className="card"><p><strong>40 questions, {MOCK_MIN[a]} minutes.</strong> There are 10 from each subject, in mixed order.</p><p>You can skip questions and return to them. Answers and explanations appear at the end.</p><p>Leaving the page is counted. The third time submits your exam.</p><div className="row"><button className="go" onClick={() => { if (locked) return go('pay'); const m = makeMock(a); change(p => { p.mock = m; }); go('mock'); }}>Start now</button><button onClick={() => go('home')}>Not yet</button></div></div><p className="sm">This is a shorter practice exam. The 2026 test had {a === 7 ? 150 : 145} test items.</p></div>;
+  const { a, g, change, go } = useApp();
+  return <div className="narrow"><Title>{short(g)} mock exam</Title><div className="card"><p><strong>40 questions, {MOCK_MIN[a]} minutes.</strong> There are 10 from each subject, in mixed order.</p><p>You can skip questions and return to them. Answers and explanations appear at the end.</p><p>Leaving the page is counted. The third time submits your exam.</p><div className="row"><button className="go" onClick={() => { const m = makeMock(a); change(p => { p.mock = m; }); go('mock'); }}>Start now</button><button onClick={() => go('home')}>Not yet</button></div></div><p className="sm">This is a shorter practice exam. The 2026 test had {a === 7 ? 150 : 145} test items.</p></div>;
 }
 export function Mock() {
   const { g, P, change, go } = useApp(), m = P.mock, [sure, setSure] = useState(false), [ms, setMs] = useState(0), once = useRef(false), done = useRef();

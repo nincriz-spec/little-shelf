@@ -42,3 +42,4 @@ footer{border-top:1px solid var(--line);padding:18px 0;font-size:14px}footer .li
 .payrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;padding:16px 0;border-top:1px solid var(--line);align-items:center}@media(max-width:560px){.payrow{grid-template-columns:minmax(0,1fr)}}.payrow p{margin:0;overflow-wrap:anywhere}
 .legal h2{margin-top:26px}
 
+.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}.lv{min-height:120px}

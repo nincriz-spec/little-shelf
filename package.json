@@ -8,12 +8,10 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:api": "wrangler dev",
     "build": "vite build",
     "deploy": "vite build && wrangler deploy"
   },
   "dependencies": {
-    "@tidbcloud/serverless": "^0.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
