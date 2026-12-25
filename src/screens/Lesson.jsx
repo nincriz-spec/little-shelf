@@ -1,17 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
-import { canTalk, hush, plain, scenes, talk } from '../engine.js';
+import { canTalk, hush, plain, scenes, talk, toonOf } from '../engine.js';
+import { music, pop, yay } from '../sound.js';
+import Cartoon from './Cartoon.jsx';
 import { Icon } from '../art.jsx';
 import { Back, Html, Steps, Title, useApp } from '../ui.jsx';
+const PITCH = { pip: 1.5, toto: .75, mimi: 1.75, kiko: 1.95 };
 function Video({ x, a }) {
-  const list = useMemo(() => scenes(x), [x]), [i, setI] = useState(0), [on, setOn] = useState(false), [mute, setMute] = useState(false), [end, setEnd] = useState(false), [run, setRun] = useState(0), line = plain(list[i][1]);
+  const toon = a === 0, list = useMemo(() => toon ? toonOf(x) : scenes(x).map(([pic, line]) => ({ pic, line: plain(line) })), [x, toon]), [i, setI] = useState(0), [on, setOn] = useState(false), [mute, setMute] = useState(false), [end, setEnd] = useState(false), [run, setRun] = useState(0), { line, by } = list[i];
+  useEffect(() => { if (toon) { music(on && !mute); return () => music(false); } }, [toon, on, mute]);
   useEffect(() => {
-    if (!on) return; const ms = 1800 + line.split(' ').length * 380, t0 = Date.now(); let t; if (!mute) talk(line, a);
-    const step = () => { if (!mute && canTalk && speechSynthesis.speaking && Date.now() - t0 < ms * 2) { t = setTimeout(step, 250); return; } if (i + 1 < list.length) setI(i + 1); else { setOn(false); setEnd(true); setI(0); } };
+    if (!on) return; const ms = 1900 + line.split(' ').length * (toon ? 430 : 380), t0 = Date.now(); let t; if (!mute) { if (toon) pop(); talk(line, a, PITCH[by] || (toon ? 1.2 : 1)); }
+    const step = () => { if (!mute && canTalk && speechSynthesis.speaking && Date.now() - t0 < ms * 2) { t = setTimeout(step, 250); return; } if (i + 1 < list.length) setI(i + 1); else { setOn(false); setEnd(true); setI(0); if (toon && !mute) yay(); } };
     t = setTimeout(step, ms); return () => { clearTimeout(t); hush(); };
-  }, [on, i, mute, run, line, a, list]);
+  }, [on, i, mute, run, line, by, a, list, toon]);
   const toggle = () => { setOn(!on); setEnd(false); };
-  return <div className="vid"><div className="stage"><Html key={i} className="pop" h={list[i][0]} />{!on && <button className="bigplay" aria-label={end ? 'Watch again' : 'Play video'} onClick={toggle}><Icon i={end ? 'again' : 'play'} /></button>}</div><p id="cap">{end && !on ? a ? 'The end. Now try some practice.' : 'The end. Now play the quiz!' : line}</p><div className="bar"><i style={{ width: (end && !on ? 100 : (i + (on ? 1 : 0)) / list.length * 100) + '%' }} /></div>
-    <div className="row"><button className="go" onClick={toggle}><Icon i={on ? 'pause' : 'play'} />{on ? 'Pause' : end ? 'Watch again' : 'Play video'}</button><button onClick={() => { setI(0); setEnd(false); setOn(true); setRun(run + 1); }}><Icon i="again" />Start again</button>{canTalk && <button onClick={() => setMute(!mute)}><Icon i={mute ? 'off' : 'on'} />{mute ? 'Sound on' : 'Sound off'}</button>}</div></div>;
+  return <div className={'vid' + (toon ? ' tv' : '')}><div className={toon ? 'stage tstage' : 'stage'}>{toon ? <Cartoon key={i} s={list[i]} talking={on} /> : <Html key={i} className="pop" h={list[i].pic} />}{!on && <button className="bigplay" aria-label={end ? 'Watch again' : 'Play video'} onClick={toggle}><Icon i={end ? 'again' : 'play'} /></button>}</div><p id="cap">{end && !on ? a ? 'The end. Now try some practice.' : 'The end. Now play the quiz!' : line}</p><div className="bar"><i style={{ width: (end && !on ? 100 : (i + (on ? 1 : 0)) / list.length * 100) + '%' }} /></div>
+    <div className="row"><button className="go" onClick={toggle}><Icon i={on ? 'pause' : 'play'} />{on ? 'Pause' : end ? 'Watch again' : toon ? 'Play cartoon' : 'Play video'}</button><button onClick={() => { setI(0); setEnd(false); setOn(true); setRun(run + 1); }}><Icon i="again" />Start again</button><button onClick={() => setMute(!mute)}><Icon i={mute ? 'off' : 'on'} />{mute ? 'Sound on' : 'Sound off'}</button></div></div>;
 }
 export default function Lesson({ s, c }) {
   const { a, g, go, start } = useApp(), x = g.sub[s].ch[c];

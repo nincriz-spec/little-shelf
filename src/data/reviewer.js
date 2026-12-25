@@ -1,7 +1,7 @@
 import { AGES, PIC } from './lessons.js';
 // Civil Service reviewer: explanations, worked examples and extra chapters.
 // Written questions are "question|right|wrong|wrong|wrong|why". Number questions are made fresh each time.
-const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[rnd(0,a.length-1)],php=n=>'₱'+n.toLocaleString('en-PH',{maximumFractionDigits:2}),gcd=(a,b)=>b?gcd(b,a%b):a;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=a=>a[rnd(0,a.length-1)],php=n=>'₱'+n.toLocaleString('en-PH',Number.isInteger(n)?{}:{minimumFractionDigits:2,maximumFractionDigits:2}),gcd=(a,b)=>b?gcd(b,a%b):a;
 const fr=(n,d)=>{const g=gcd(n,d);n/=g;d/=g;return d===1?n+'':n+'/'+d};
 const numQ=(q,a,wrong,x,f=n=>n.toLocaleString('en-PH',{maximumFractionDigits:2}))=>{const A0=f(a),o=[];for(const w of wrong){const t=f(w);if(w>0&&t!==A0&&!o.includes(t))o.push(t)}for(let k=1;o.length<3;k++){const t=f(a+k*(a>50?10:1));if(t!==A0&&!o.includes(t))o.push(t)}return{q,a:A0,o:o.slice(0,3),x}};
 const lines=s=>s.trim().split('\n');
@@ -198,3 +198,4 @@ const count=()=>{const s=Array.from({length:4},()=>rnd(1000,9999)+''),k=rnd(1,3)
 cl.ch.push({t:'Alphabetical and number filing',f:F(['Castillo','Castro','Domingo'],'Compare one letter at a time'),s:[['Surname first','Write each name as surname, then first name. Compare the surnames first.'],['Move one letter at a time','Castillo and Castro both start with C-a-s-t. The next letters are i and r, so Castillo is first.'],['Numbers','With the same number of digits, compare from the left.']],ex:[['Put in order: Ramos, Ben; Ramirez, Lito; Ramos, Ana.',['Compare R-a-m-i with R-a-m-o: Ramirez is first.','For the two named Ramos, Ana comes before Ben.'],'Ramirez, Lito; Ramos, Ana; Ramos, Ben']],g:[file(0),file(1),same,nums]},
 {t:'Fast and exact checking',f:F(['48-29-17','48-29-71','not the same'],'Small groups show the difference'),s:[['Break it up','Read a long code in groups of two or three.'],['Watch the middle','Swapped digits in the middle are the easiest to miss.'],['Speed comes after accuracy','Practise slowly until you stop making mistakes. Then go faster.']],ex:[['Is KD-582914 the same as KD-589214?',['Split both: 58-29-14 and 58-92-14.','The middle groups are different.'],'No']],g:[code,code,count]});
 }
+export { rnd, one, php, fr, gcd, numQ };

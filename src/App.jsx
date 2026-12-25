@@ -10,11 +10,12 @@ import { Run, Result } from './screens/Run.jsx';
 import { Mock, MockStart, MockResult } from './screens/Mock.jsx';
 import Auth from './screens/Auth.jsx';
 import { Account, Checkout, Plans } from './screens/Account.jsx';
-import Owner from './screens/Owner.jsx';
+import { Game } from './screens/Games.jsx';
+import { alertSound } from './sound.js';
 import { Privacy, Terms } from './screens/Legal.jsx';
 
-const SCREENS = { home: Home, levels: Levels, subject: Subject, lesson: Lesson, run: Run, result: Result, mockstart: MockStart, mock: Mock, mockresult: MockResult, auth: Auth, account: Account, plans: Plans, checkout: Checkout, owner: Owner, privacy: Privacy, terms: Terms };
-const FULL = ['home', 'levels', 'subject'], PLAIN = ['auth', 'account', 'plans', 'checkout', 'owner', 'privacy', 'terms'], MEMBER = ['account', 'checkout', 'owner'];
+const SCREENS = { home: Home, levels: Levels, subject: Subject, lesson: Lesson, run: Run, result: Result, mockstart: MockStart, mock: Mock, mockresult: MockResult, auth: Auth, account: Account, plans: Plans, checkout: Checkout, game: Game, privacy: Privacy, terms: Terms };
+const FULL = ['home', 'levels', 'subject'], PLAIN = ['auth', 'account', 'plans', 'checkout', 'privacy', 'terms'], MEMBER = ['account', 'checkout'];
 const STORE = 'little-shelf';
 const load = () => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(STORE)) }; } catch { return blank(); } };
 
@@ -26,7 +27,7 @@ export default function App() {
   // After logging in, scores earned before logging in are kept too
   const enter = useCallback(d => {
     off.current = d.now - Date.now(); setMe(d);
-    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
+    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, xp: Math.max(s.xp || 0, mine ? l.xp || 0 : 0), days: { ...(mine ? l.days : {}), ...(s.days || {}) }, at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
   }, []);
   const refresh = useCallback(async () => { const d = await api('GET', '/me'); off.current = d.now - Date.now(); setMe(d); return d; }, []);
   // The lessons work even when log-in is not available
@@ -35,6 +36,12 @@ export default function App() {
   useEffect(() => { if (!me || !dirty.current) return; const t = setTimeout(() => push(), 1200); return () => clearTimeout(t); }, [P, me, push]);
   useEffect(() => { if (saved) return; const t = setInterval(() => push(), 8000); return () => clearInterval(t); }, [saved, push]);
   useEffect(() => { const h = () => { if (document.hidden) push(true); }; document.addEventListener('visibilitychange', h); return () => document.removeEventListener('visibilitychange', h); }, [push]);
+
+  // The owner hears a sound and sees a number when a new payment arrives, while the site is open
+  const [wait, setWait] = useState(0), seen = useRef(null), isOwner = !!me?.user.owner;
+  const checkPay = useCallback(async () => { try { const { wait: n } = await api('GET', '/owner/alerts'); if (seen.current !== null && n > seen.current) { alertSound(); try { new Notification('New payment on Little Shelf', { body: `${n} payment${n === 1 ? '' : 's'} to check` }); } catch {} } seen.current = n; setWait(n); } catch {} }, []);
+  useEffect(() => { if (!isOwner) { seen.current = null; setWait(0); return; } checkPay(); const t = setInterval(checkPay, 20000); return () => clearInterval(t); }, [isOwner, checkPay]);
+  useEffect(() => { document.title = wait ? `(${wait}) New payment - Little Shelf` : 'Little Shelf'; }, [wait]);
 
   const change = useCallback(fn => { dirty.current = true; setP(p => { const n = structuredClone(p); fn(n); return n; }); }, []);
   const go = useCallback((name, p = {}) => { hush(); setView({ name, ...p, id: Math.random() }); scrollTo(0, 0); }, []);
@@ -47,7 +54,7 @@ export default function App() {
     const note = !SELL.includes(a) || me === undefined ? null : !me ? <p className="note"><Icon i="lock" /><span>Chapter 1 of every subject is free. <button className="link" onClick={() => go('auth')}>Create an account</button> to open everything free for {TRIAL_DAYS} days.</span></p>
       : active(a) ? null : trial ? <p className="note"><Icon i="clock" /><span>Free trial: {trial} day{trial === 1 ? '' : 's'} left. <button className="link" onClick={() => go('plans')}>See plans</button></span></p>
       : <p className="note"><Icon i="lock" /><span>Your free trial has ended. <button className="link" onClick={() => go('checkout', { level: a })}>Open every chapter for {peso(PRICES[a])}</button></span></p>;
-    return { P, a, g: AGES[a], me, go, change, enter, refresh, setMe, trial, active, ends, locked, free, gate, note, now,
+    return { P, a, g: AGES[a], me, go, change, enter, refresh, setMe, wait, checkPay, trial, active, ends, locked, free, gate, note, now,
       open: (s, c) => free(s, c) ? go('lesson', { s, c }) : gate(),
       start: (mode, s, c) => {
         if (mode === 'fix') { const w = P.wrong.filter(x => x.a === a).slice(-10).reverse().map(x => x.it); return w.length ? go('run', { mode, items: w, len: w.length }) : go('home'); }
@@ -56,12 +63,12 @@ export default function App() {
         change(p => { const k = key(a, s, c); p.tries[k] = (p.tries[k] || 0) + 1; }); go('run', { mode, s, c, items: draw(ch, AGES[a].len + 1), len: AGES[a].len });
       },
       leave: async call => { if (call) { await push(); try { await api('POST', '/logout', {}); } catch {} } dirty.current = false; setMe(null); setP(blank()); go('home'); } };
-  }, [P, a, me, go, change, enter, refresh, push]);
+  }, [P, a, me, wait, checkPay, go, change, enter, refresh, push]);
   useEffect(() => { document.documentElement.dataset.lv = start0 ? 'shelf' : plain ? 'pro' : LOOK[a]; }, [start0, plain, a]);
   const Screen = MEMBER.includes(view.name) && !me ? Auth : SCREENS[view.name];
   return <Ctx.Provider value={app}>
     <header><div className="wrap row sp"><button className={'logo' + (start0 ? '' : ' mini')} aria-label="Little Shelf, home" onClick={() => go('home')}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h7v19H3z" fill="#d3401f" /><path d="M11 9h6v15h-6z" fill="#ffc928" /><path d="M19 7l6-2 5 18-6 2z" fill="#1f5fbf" /><path d="M1 25h30v4H1z" fill="#8a4b22" /></svg><span>Little Shelf</span></button>
-      <div className="row nav">{!start0 && P.at != null && <button className="chg" onClick={() => go('levels')}>Levels</button>}{me === undefined ? null : me ? <button className="acct" onClick={() => go('account')}><i>{me.user.name[0].toUpperCase()}</i>My account</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>
+      <div className="row nav">{!start0 && P.at != null && <button className="chg" onClick={() => go('levels')}>Levels</button>}{me === undefined ? null : me ? <button className="acct" onClick={() => go('account', wait ? { tab: 'dash' } : {})}><i>{me.user.name[0].toUpperCase()}</i>My account{wait > 0 && <span className="badge" aria-label={`${wait} new payments`}>{wait}</span>}</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>
     <main className={FULL.includes(view.name) ? '' : 'wrap body'}>{!saved && me && <p className="warn wrap" role="status">Your latest scores are not saved to your account yet. We will keep trying.</p>}<Screen key={view.id} {...view} /></main>
     <footer><div className="wrap"><button className="link" onClick={() => go('plans')}>Plans</button><button className="link" onClick={() => go('privacy')}>Privacy</button><button className="link" onClick={() => go('terms')}>Terms</button>{(start0 || (a > 5 && !plain)) && <p className="sm" style={{ margin: 0 }}>Civil Service lessons are independent practice material, not from or approved by the Civil Service Commission.</p>}</div></footer>
   </Ctx.Provider>;

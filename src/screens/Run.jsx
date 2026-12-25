@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AGES, addMiss, canTalk, dropMiss, full, key, mix, plain, talk, total } from '../engine.js';
+import { AGES, addMiss, earn, canTalk, dropMiss, full, key, mix, plain, talk, total } from '../engine.js';
 import { useLeave } from '../leave.js';
+import { ding, oops, yay } from '../sound.js';
 import { Confetti, Icon, Pip, Ring, Stars } from '../art.jsx';
 import { Bar, Html, Steps, Title, useApp } from '../ui.jsx';
-export function Run({ mode, s, c, items, len }) {
+export function Run({ mode, s, c, items, len: size }) {
+  const [more, setMore] = useState(0), len = size + more; // In practice, a missed question comes back at the end
   const { a, g, change, go, open } = useApp(), quiz = mode === 'quiz', tot = a === 0;
   const [list, setList] = useState(items), [n, setN] = useState(0), [picked, setPicked] = useState(null), [log, setLog] = useState([]), [warn, setWarn] = useState(false), [away, setAway] = useState(false), left = useRef(0), nx = useRef(), once = useRef(false);
   const it = list[n], opts = useMemo(() => mix([it.a, ...it.o]), [it]), secs = quiz && g.secs ? g.secs * (it.q.includes('psg') ? 2 : 1) : 0, [sec, setSec] = useState(secs);
-  const finish = (l, out) => { if (once.current) return; once.current = true; const right = l.filter(x => x.ok).length; if (quiz && !out) change(p => { const k = key(a, s, c); p.best[k] = Math.max(p.best[k] || 0, right); }); go('result', { mode, s, c, len, out, log: l, right }); };
+  const finish = (l, out) => { if (once.current) return; once.current = true; const right = l.filter(x => x.ok && !x.again).length; change(p => earn(p, l.filter(x => x.ok).length)); if (l.length && right >= size * .8) yay(); if (quiz && !out) change(p => { const k = key(a, s, c); p.best[k] = Math.max(p.best[k] || 0, right); }); go('result', { mode, s, c, len: size, out, log: l, right }); };
   const next = l => { setWarn(false); if (n + 1 >= len) return finish(l); setN(n + 1); setPicked(null); };
   const answer = i => {
-    if (picked !== null || away || once.current) return; const ok = i >= 0 && opts[i] === it.a, l = [...log, { it, ok, p: i < 0 ? null : opts[i] }];
-    change(p => { if (!ok) addMiss(p, a, it); else if (mode === 'fix') dropMiss(p, a, it); }); setLog(l);
-    if (quiz && a > 1) return next(l); setPicked(i); if (tot) talk(ok ? 'Yes! Great job!' : 'Good try! Look at the green one.', a);
+    if (picked !== null || away || once.current) return; const ok = i >= 0 && opts[i] === it.a, l = [...log, { it, ok, again: n >= size, p: i < 0 ? null : opts[i] }];
+    change(p => { if (!ok) addMiss(p, a, it); else if (mode === 'fix') dropMiss(p, a, it); }); setLog(l); if (!(quiz && a > 1)) ok ? ding() : oops(); if (!ok && mode === 'prac' && more < size) { setList(q => [...q, it]); setMore(more + 1); }
+    if (quiz && a > 1) return next(l); setPicked(i); if (tot) talk((ok ? 'Yes! Great job! ' : 'Good try! ') + plain(it.x || ''), a, 1.4);
   };
   const act = useRef(); act.current = answer;
   useEffect(() => { if (tot) talk(plain(it.q), a); }, [it, tot, a]);
@@ -21,10 +23,10 @@ export function Run({ mode, s, c, items, len }) {
   useLeave(quiz && picked === null, () => { left.current++; setAway(true); change(p => { p.left++; }); }, () => { setAway(false); if (left.current > 1 || list.length <= len) return finish(log, true); setList(q => q.filter((_, i) => i !== n)); setWarn(true); });
   const ok = picked !== null && opts[picked] === it.a;
   return <div className={'narrow' + (quiz ? ' quiz' : '')}>{mode === 'fix' ? <Title>My mistakes</Title> : !tot && <Steps n={quiz ? 2 : 1} />}{warn && <div className="warn" role="alert">You left the quiz, so here is a new question. Leaving again will end it.</div>}
-    <div className="row sp sm"><span>Question {n + 1} of {len}</span>{secs > 0 && <span className={'tm' + (sec <= 10 ? ' low' : '')}><Icon i="clock" />{sec} seconds left</span>}</div><div style={{ marginTop: 8 }}><Bar v={n} of={len} /></div>
+    <div className="row sp sm"><span>{n >= size ? 'Let us try the missed ones again' : `Question ${n + 1} of ${size}`}</span>{secs > 0 && <span className={'tm' + (sec <= 10 ? ' low' : '')}><Icon i="clock" />{sec} seconds left</span>}</div><div style={{ marginTop: 8 }}><Bar v={n} of={len} /></div>
     <Html key={it.q} className="q" role="heading" aria-level="2" h={it.q} />{a < 4 && canTalk && <p style={tot ? { textAlign: 'center', marginInline: 'auto' } : undefined}><button onClick={() => talk(plain(it.q), a)}><Icon i="on" />Hear it</button></p>}
     <div className={'opts' + (tot ? ' big' : '')}>{opts.map((o, i) => <Html as="button" key={o} h={o} data-l={'ABCD'[i]} disabled={picked !== null} className={picked === null ? '' : o === it.a ? 'yes' : i === picked ? 'bad' : ''} onClick={() => answer(i)} />)}</div>
-    <div aria-live="polite">{picked !== null && <div className={'fb ' + (ok ? 'yep' : 'nope')}><strong><Icon i={ok ? 'check' : tot ? 'star' : 'x'} />{ok ? tot ? 'Yes! Great job!' : 'Correct' : tot ? 'Good try! Look at the green one.' : 'The answer is ' + plain(it.a)}</strong>{it.x && <Html as="p" h={it.x} />}</div>}</div>
+    <div aria-live="polite">{picked !== null && <div className={'fb ' + (ok ? 'yep' : 'nope')}><strong><Icon i={ok ? 'check' : tot ? 'star' : 'x'} />{ok ? tot ? 'Yes! Great job!' : 'Correct' : tot ? 'Good try!' : 'The answer is ' + plain(it.a)}</strong>{it.x && <Html as="p" h={it.x} />}</div>}</div>
     {picked !== null && <button className={'go ' + (tot ? 'play' : 'lg wide')} ref={nx} onClick={() => next(log)}>{n + 1 >= len ? 'Finish' : 'Next'}<Icon i="next" /></button>}{!quiz && <p><button className="link" onClick={() => mode === 'fix' ? go('home') : open(s, c)}>Stop practice</button></p>}</div>;
 }
 export const Review = ({ log }) => { const bad = log.filter(l => !l.ok); return bad.length > 0 && <div className="card"><h2>Learn from what you missed</h2>{bad.map((l, i) => <div className="rev" key={i}><Html style={{ fontWeight: 700, marginBottom: 6 }} h={l.it.q} /><p>{l.p == null ? 'No answer given.' : 'You chose: ' + plain(l.p)}</p><p style={{ color: 'var(--ok)' }}><strong>Correct answer: {plain(l.it.a)}</strong></p>{l.it.x && <Html as="p" h={l.it.x} />}</div>)}</div>; };

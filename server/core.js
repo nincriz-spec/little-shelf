@@ -22,7 +22,9 @@ async function limit(db, k, max, ms) {
   await db.q('INSERT INTO attempts (k, n, reset_at) VALUES (?, 1, ?) ON DUPLICATE KEY UPDATE n = IF(reset_at < ?, 1, n + 1), reset_at = IF(reset_at < ?, ?, reset_at)', [k, now + ms, now, now, now + ms]);
   if (Number((await db.q('SELECT n FROM attempts WHERE k = ?', [k])).rows[0].n) > max) no(429, 'Too many tries. Please wait 15 minutes and try again.');
 }
-const KEYS = ['at', 'best', 'tries', 'left', 'wrong', 'mocks', 'mock'];
+const WAYS = ['gcash', 'maya'], way = v => WAYS.includes(v) ? v : no(400, 'Please choose GCash or Maya.');
+const refOf = v => { const r = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return r.length >= 6 && r.length <= 20 ? r : no(400, 'Please check the reference number.'); };
+const KEYS = ['xp', 'days', 'at', 'best', 'tries', 'left', 'wrong', 'mocks', 'mock'];
 function tidy(p, old) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) no(400, 'Progress could not be read.');
   const out = {}; for (const k of KEYS) if (p[k] !== undefined) out[k] = p[k];
@@ -42,19 +44,20 @@ export async function handle(req, { db, ip }) {
       try { body = JSON.parse(raw || '{}') || {}; } catch { no(400, 'Wrong format.'); }
     }
     const token = /(?:^|;\s*)ls=([A-Za-z0-9_-]{43})/.exec(req.headers.get('cookie') || '')?.[1];
-    const user = async () => (token && (await db.q('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?', [sha(token), Date.now()])).rows[0]) || no(401, 'Please log in.');
+    const who = async () => (token && (await db.q('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires_at > ?', [sha(token), Date.now()])).rows[0]) || no(401, 'Please log in.');
+    const user = async () => { const u = await who(), t = Date.now(); if (!(t - Number(u.last_seen || 0) < 3e5)) await db.q('UPDATE users SET last_seen = ? WHERE id = ?', [t, u.id]); return u; };
     const owner = async () => { const u = await user(); if (!Number(u.is_owner)) no(403, 'Only the owner can open this.'); return u; };
     // Asks for the current password before a sensitive change
     const sure = async u => { await limit(db, 'sure:' + u.id, 10, 9e5); if (!check(String(body.password || ''), u.pass)) no(401, 'The current password is not right.'); };
     const enter = async id => { const t = randomBytes(32).toString('base64url'); await db.q('DELETE FROM sessions WHERE expires_at < ?', [Date.now()]); await db.q('INSERT INTO sessions (token, user_id, expires_at) VALUES (?, ?, ?)', [sha(t), id, Date.now() + SESSION]); return { 'set-cookie': cookie(t, SESSION / 1000) }; };
     const find = async m => (await db.q('SELECT * FROM users WHERE email = ?', [m])).rows[0];
     const byId = async id => (await db.q('SELECT * FROM users WHERE id = ?', [id])).rows[0];
-    const shop = async () => { const s = { gcash: '', name: '', contact: '' }; for (const r of (await db.q('SELECT k, v FROM settings')).rows) if (r.k in s) s[r.k] = r.v; return s; };
-    const pay = r => ({ id: r.id, level: Number(r.level), days: Number(r.days), amount: Number(r.amount), ref: r.reference, status: r.status, at: Number(r.created_at) });
+    const shop = async () => { const s = { gcash: '', name: '', maya: '', mname: '', contact: '' }; for (const r of (await db.q('SELECT k, v FROM settings')).rows) if (r.k in s) s[r.k] = r.v; return s; };
+    const pay = r => ({ id: r.id, level: Number(r.level), days: Number(r.days), amount: Number(r.amount), method: r.method || 'gcash', ref: r.reference, status: r.status, at: Number(r.created_at) });
     const state = async u => {
       const plans = {}; for (const p of (await db.q('SELECT level, expires_at FROM plans WHERE user_id = ?', [u.id])).rows) plans[p.level] = Number(p.expires_at);
       const pays = (await db.q('SELECT * FROM payments WHERE user_id = ? ORDER BY created_at DESC LIMIT 20', [u.id])).rows.map(pay);
-      return { now: Date.now(), user: { name: u.name, mail: u.email, mobile: u.mobile || '', address: u.address || '', payFrom: u.pay_from || '', owner: !!Number(u.is_owner) }, start: Number(u.created_at), plans, pays, shop: await shop(), progress: JSON.parse(u.progress || '{}') };
+      return { now: Date.now(), user: { name: u.name, mail: u.email, mobile: u.mobile || '', address: u.address || '', payFrom: u.pay_from || '', payWith: u.pay_with || 'gcash', owner: !!Number(u.is_owner) }, start: Number(u.created_at), plans, pays, shop: await shop(), progress: JSON.parse(u.progress || '{}') };
     };
 
     if (route === 'GET /me') return send(await state(await user()));
@@ -86,7 +89,7 @@ export async function handle(req, { db, ip }) {
 
     // ---- My account ----
     if (route === 'POST /profile') { const u = await user(); await db.q('UPDATE users SET name = ?, mobile = ?, address = ? WHERE id = ?', [named(body.name), phone(body.mobile), String(body.address || '').trim().slice(0, 250), u.id]); return send(await state(await byId(u.id))); }
-    if (route === 'POST /method') { const u = await user(); await db.q('UPDATE users SET pay_from = ? WHERE id = ?', [phone(body.payFrom), u.id]); return send(await state(await byId(u.id))); }
+    if (route === 'POST /method') { const u = await user(); await db.q('UPDATE users SET pay_from = ?, pay_with = ? WHERE id = ?', [phone(body.payFrom), way(body.payWith), u.id]); return send(await state(await byId(u.id))); }
     if (route === 'POST /email') {
       const u = await user(), m = mail(body.email), p = pass(body.next); await sure(u); // The email is part of the password key, so both change together
       try { await db.q('UPDATE users SET email = ?, pass = ? WHERE id = ?', [m, hash(p), u.id]); } catch (e) { if (dup(e)) no(409, 'Another account uses this email.'); throw e; }
@@ -94,11 +97,11 @@ export async function handle(req, { db, ip }) {
     }
     if (route === 'POST /password') { const u = await user(), p = pass(body.next); await sure(u); await db.q('UPDATE users SET pass = ? WHERE id = ?', [hash(p), u.id]); await db.q('DELETE FROM sessions WHERE user_id = ? AND token <> ?', [u.id, sha(token)]); return send({ ok: true }); }
     if (route === 'POST /pay') {
-      const u = await user(); await limit(db, 'pay:' + u.id, 10, 36e5); const s = await shop(); if (!s.gcash || !s.name) no(400, 'Payments are not open yet.');
+      const u = await user(); await limit(db, 'pay:' + u.id, 10, 36e5); const s = await shop(), m = way(body.method); if (!(m === 'gcash' ? s.gcash && s.name : s.maya && s.mname)) no(400, 'This way to pay is not open yet.');
       if (!SELL.includes(body.level)) no(400, 'Please choose a plan.');
-      const ref = String(body.reference || '').replace(/\D/g, ''); if (ref.length < 8 || ref.length > 20) no(400, 'Please check the reference number.');
+      const ref = refOf(body.reference);
       if ((await db.q("SELECT id FROM payments WHERE user_id = ? AND status = 'pending'", [u.id])).rows.length) no(409, 'Your last payment is still being checked.');
-      try { await db.q("INSERT INTO payments (id, user_id, level, days, amount, reference, live_reference, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)", [randomUUID(), u.id, body.level, DAYS, PRICES[body.level], ref, ref, Date.now()]); }
+      try { await db.q("INSERT INTO payments (id, user_id, level, days, amount, reference, live_reference, method, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', ?)", [randomUUID(), u.id, body.level, DAYS, PRICES[body.level], ref, ref, m, Date.now()]); }
       catch (e) { if (dup(e)) no(409, 'This reference number was already used.'); throw e; }
       return send(await state(u), 201);
     }
@@ -112,10 +115,14 @@ export async function handle(req, { db, ip }) {
     if (route === 'GET /owner') {
       await owner();
       const list = (await db.q("SELECT p.*, u.name, u.email, u.pay_from FROM payments p LEFT JOIN users u ON u.id = p.user_id ORDER BY (p.status = 'pending') DESC, p.created_at DESC LIMIT 100")).rows.map(r => ({ ...pay(r), name: r.name, mail: r.email, payFrom: r.pay_from }));
-      const t = (await db.q("SELECT (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(DISTINCT user_id) FROM plans WHERE expires_at > ?) AS active, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'approved') AS total", [Date.now()])).rows[0];
-      return send({ list, users: Number(t.users), active: Number(t.active), total: Number(t.total), shop: await shop() });
+      const now = Date.now(), t = (await db.q("SELECT (SELECT COUNT(*) FROM users) AS joined, (SELECT COUNT(*) FROM users WHERE created_at > ?) AS fresh, (SELECT COUNT(*) FROM users WHERE last_seen > ?) AS today, (SELECT COUNT(*) FROM users WHERE last_seen > ?) AS online, (SELECT COUNT(DISTINCT user_id) FROM plans WHERE expires_at > ?) AS subscribed, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'approved') AS total", [now - 7 * DAY, now - DAY, now - 6e5, now])).rows[0];
+      const subs = {}; for (const p of (await db.q('SELECT user_id, level, expires_at FROM plans WHERE expires_at > ?', [now])).rows) (subs[p.user_id] ||= []).push([Number(p.level), Number(p.expires_at)]);
+      const people = (await db.q('SELECT id, name, email, mobile, created_at, last_seen FROM users ORDER BY created_at DESC LIMIT 200')).rows.map(r => ({ name: r.name, mail: r.email, mobile: r.mobile, joined: Number(r.created_at), seen: Number(r.last_seen), plans: subs[r.id] || [] }));
+      return send({ list, people, stats: Object.fromEntries(Object.entries(t).map(([k, v]) => [k, Number(v)])), shop: await shop(), now });
     }
-    if (route === 'POST /owner/settings') { await owner(); const s = { gcash: phone(body.gcash), name: String(body.name || '').trim().slice(0, 100), contact: String(body.contact || '').trim().slice(0, 200) }; for (const [k, v] of Object.entries(s)) await db.q('REPLACE INTO settings (k, v) VALUES (?, ?)', [k, v]); return send({ shop: s }); }
+    // A light check that runs while the owner has the site open
+    if (route === 'GET /owner/alerts') { await owner(); return send({ wait: Number((await db.q("SELECT COUNT(*) AS n FROM payments WHERE status = 'pending'")).rows[0].n) }); }
+    if (route === 'POST /owner/settings') { await owner(); const cut = v => String(v || '').trim().slice(0, 100), s = { gcash: phone(body.gcash), name: cut(body.name), maya: phone(body.maya), mname: cut(body.mname), contact: String(body.contact || '').trim().slice(0, 200) }; for (const [k, v] of Object.entries(s)) await db.q('REPLACE INTO settings (k, v) VALUES (?, ?)', [k, v]); return send({ shop: s }); }
     if (route === 'POST /owner/review') {
       await owner(); if (typeof body.approve !== 'boolean') no(400, 'Choose approve or reject.');
       await db.tx(async t => {
