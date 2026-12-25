@@ -1,0 +1,7 @@
+# Only for running the site on your own computer. Copy this file to ".dev.vars" and fill it in.
+# Never put the filled-in file on GitHub. On Cloudflare, add the same names as Secrets.
+DATABASE_URL="mysql://USERNAME:PASSWORD@HOST/little_shelf"
+OWNER_CODE="make-up-a-long-code-of-16-or-more-characters"
+GCASH_NUMBER=""
+GCASH_NAME=""
+SUPPORT_CONTACT=""
