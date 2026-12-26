@@ -3,6 +3,7 @@ import './data/reviewer.js';
 import './data/school.js';
 import './data/why.js';
 import { toonOf } from './data/toons.js';
+import { niceVoice, quiet } from './voice.js';
 export { toonOf };
 export { AGES };
 export const DAY = 864e5;
@@ -46,8 +47,8 @@ export function addMiss(P, a, it) { if (a < 2 || P.wrong.some(w => w.a === a && 
 export function dropMiss(P, a, it) { P.wrong = P.wrong.filter(w => !(w.a === a && w.it.q === it.q)); }
 // ---- Voice ----
 export const canTalk = 'speechSynthesis' in window;
-export const hush = () => { if (canTalk) speechSynthesis.cancel(); };
-export function talk(t, a = 7, pitch = 1) { if (!canTalk) return; hush(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.pitch = pitch; u.rate = a < 2 ? .8 : .95; speechSynthesis.speak(u); }
+export const hush = () => { quiet(); if (canTalk) speechSynthesis.cancel(); };
+export function talk(t, a = 7, pitch = 1) { if (!canTalk) return; hush(); const u = new SpeechSynthesisUtterance(t); const v = niceVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.pitch = Math.max(.9, Math.min(1.25, pitch)); u.rate = a < 2 ? .8 : .95; speechSynthesis.speak(u); }
 export function plain(h) { const d = new DOMParser().parseFromString(h, 'text/html'); d.querySelectorAll('.em,[hidden]').forEach(x => x.remove()); return d.body.textContent.replace(/\s+/g, ' ').trim(); }
 // ---- Lesson video: pictures and lines, one scene at a time ----
 const slide = t => `<div class="slide">${t}</div>`;
