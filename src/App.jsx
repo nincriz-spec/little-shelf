@@ -68,7 +68,7 @@ export default function App() {
       },
       leave: async call => { if (call) { await push(); try { await api('POST', '/logout', {}); } catch {} } dirty.current = false; setMe(null); setP(blank()); go('home'); } };
   }, [P, a, me, wait, checkPay, go, change, enter, refresh, push]);
-  useEffect(() => { document.documentElement.dataset.lv = start0 ? 'shelf' : plain ? 'pro' : LOOK[a]; }, [start0, plain, a]);
+  useEffect(() => { document.documentElement.dataset.lv = start0 || plain ? 'shelf' : LOOK[a]; }, [start0, plain, a]);
   const little = a === 0 && P.at === 0 && !!LITTLE[view.name], over0 = useMemo(() => overTime(P), [view.id]);
   const rest = little && !NOLIMIT.includes(view.name) && overTime(P) && (over0 || CALM.includes(view.name));
   // Counts learning time for the grown-ups page
@@ -76,8 +76,8 @@ export default function App() {
   useEffect(() => { if (!counting) return; const save = () => { if (sec.current >= 10) { const s = sec.current; sec.current = 0; change(p => addTime(p, s)); } }, t = setInterval(() => { if (!document.hidden) sec.current += 5; if (sec.current >= 60) save(); }, 5000); return () => { clearInterval(t); save(); }; }, [counting, view.id, change]);
   const Screen = rest ? Rest : little ? LITTLE[view.name] : LITTLE[view.name] && !SCREENS[view.name] ? Home : MEMBER.includes(view.name) && !me ? Auth : SCREENS[view.name];
   return <Ctx.Provider value={app}>
-    {!little && <header><div className="wrap row sp"><button className={'logo' + (start0 ? '' : ' mini')} aria-label="Little Shelf, home" onClick={() => go('levels')}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h7v19H3z" fill="#d3401f" /><path d="M11 9h6v15h-6z" fill="#ffc928" /><path d="M19 7l6-2 5 18-6 2z" fill="#1f5fbf" /><path d="M1 25h30v4H1z" fill="#8a4b22" /></svg><span>Little Shelf</span></button>
-      <div className="row nav">{!start0 && P.at != null && <button className="chg" onClick={() => go('levels')}>Levels</button>}{me === undefined ? null : me ? <button className="acct" onClick={() => go('account', wait ? { tab: 'dash' } : {})}><i>{me.user.name[0].toUpperCase()}</i>My account{wait > 0 && <span className="badge" aria-label={`${wait} new payments`}>{wait}</span>}</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>}
+    {!little && <header><div className="wrap row sp"><button className="logo" aria-label="Little Shelf, home" onClick={() => go('levels')}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h7v19H3z" fill="#d3401f" /><path d="M11 9h6v15h-6z" fill="#ffc928" /><path d="M19 7l6-2 5 18-6 2z" fill="#1f5fbf" /><path d="M1 25h30v4H1z" fill="#8a4b22" /></svg><span>Little Shelf</span></button>
+      <div className="row nav">{me === undefined ? null : me ? <button className="acct" onClick={() => go('account', wait ? { tab: 'dash' } : {})}><i>{me.user.name[0].toUpperCase()}</i>My account{wait > 0 && <span className="badge" aria-label={`${wait} new payments`}>{wait}</span>}</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>}
     <main className={little || FULL.includes(view.name) ? '' : 'wrap body'}>{!saved && me && <p className="warn wrap" role="status">Your latest scores are not saved to your account yet. We will keep trying.</p>}<Screen key={view.id} {...view} /></main>
     {(!little || view.name === 'lgrown') && <footer className={little ? 'lfoot' : undefined}><div className="wrap"><button className="link" onClick={() => go('plans')}>Plans</button><button className="link" onClick={() => go('privacy')}>Privacy</button><button className="link" onClick={() => go('terms')}>Terms</button>{(start0 || (a > 5 && !plain)) && <p className="sm" style={{ margin: 0 }}>Civil Service lessons are independent practice material, not from or approved by the Civil Service Commission.</p>}</div></footer>}
   </Ctx.Provider>;

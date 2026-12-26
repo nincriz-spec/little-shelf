@@ -56,7 +56,7 @@ export const scenes = x => x.v || [...x.s.map((p, i) => [i ? slide(p[0]) : x.f, 
 
 // ---- Points and daily streak. One point for each right answer, and a goal of 20 a day ----
 export const GOAL = 20;
-const dayKey = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA');
+export const dayKey = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA');
 export function earn(P, n) { if (!n) return; P.xp = (P.xp || 0) + n; const k = dayKey(); P.days = { ...(P.days || {}), [k]: ((P.days || {})[k] || 0) + n }; const all = Object.keys(P.days).sort(); if (all.length > 400) delete P.days[all[0]]; }
 export const today = P => (P.days || {})[dayKey()] || 0;
 export function streak(P) { const D = P.days || {}; let n = 0, d = new Date(); if (!D[dayKey(d)]) d.setDate(d.getDate() - 1); while (D[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); } return n; }
