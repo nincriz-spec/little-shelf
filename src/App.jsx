@@ -30,7 +30,7 @@ export default function App() {
   // After logging in, scores earned before logging in are kept too
   const enter = useCallback(d => {
     off.current = d.now - Date.now(); setMe(d);
-    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, ...(mine ? Object.fromEntries(['kid', 'limit', 'time', 'extra', 'played', 'slips'].filter(k => l[k] !== undefined).map(k => [k, typeof l[k] === 'object' ? { ...(s[k] || {}), ...l[k] } : l[k]])) : {}), xp: Math.max(s.xp || 0, mine ? l.xp || 0 : 0), days: { ...(mine ? l.days : {}), ...(s.days || {}) }, at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
+    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, ...(mine ? Object.fromEntries(['child', 'turn', 'kid', 'limit', 'time', 'extra', 'played', 'slips'].filter(k => l[k] !== undefined).map(k => [k, typeof l[k] === 'object' ? { ...(s[k] || {}), ...l[k] } : l[k]])) : {}), xp: Math.max(s.xp || 0, mine ? l.xp || 0 : 0), days: { ...(mine ? l.days : {}), ...(s.days || {}) }, at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
   }, []);
   const refresh = useCallback(async () => { const d = await api('GET', '/me'); off.current = d.now - Date.now(); setMe(d); return d; }, []);
   // The lessons work even when log-in is not available

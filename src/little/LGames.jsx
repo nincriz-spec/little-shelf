@@ -3,7 +3,8 @@ import { earn } from '../engine.js';
 import { after, again, praise } from '../voice.js';
 import { ding, oops, pop } from '../sound.js';
 import { Act, askOf, speak, useDrag } from './acts.jsx';
-import { A, ABC, COLS, FARM, HUES, I, SHPS, T, WILD, its, mix, one, some, tap, things, words } from './content.js';
+import Cards from './Cards.jsx';
+import { A, ABC, COLS, DECKS, FARM, HUES, I, SHPS, T, WILD, its, mix, one, some, tap, things, words } from './content.js';
 import It from './It.jsx';
 const N = kid => kid === 3 ? 1 : 2, ALL = [...FARM, ...WILD, 'dog', 'cat', 'frog', 'mouse', 'owl', 'bunny', 'fish', 'crab'];
 // Games made of quick rounds
@@ -41,7 +42,8 @@ function Spot({ kid, done }) {
   const scene = (l, tapme) => <div className="spot">{l.map((x, i) => tapme ? <button key={i} aria-label={`Picture ${i + 1}`} className={got.includes(i) ? 'yes' : bad === i ? 'bad' : ''} style={{ left: P[i][0] + '%', top: P[i][1] + '%' }} onClick={() => hit(i)}><It x={x} /></button> : <span key={i} style={{ left: P[i][0] + '%', top: P[i][1] + '%' }}><It x={x} /></span>)}</div>;
   return <><h1 className="lask">Tap what is different in picture 2</h1><p className="lcount">{got.length} of {D}</p><div className="spots">{scene(g.a)}{scene(g.b, true)}</div></>;
 }
-const X = { puzzle: Puzzle, memory: Memory, spot: Spot };
-export const LGAMES = [['shapes', 'Match the Shapes', '#3f9bf5', '#yellow.star'], ['count', 'Count the Animals', '#4cb963', '@elephant'], ['abc', 'ABC Matching', '#ff7a59', '=Bb'], ['color', 'Color Detective', '#ffab2e', '🔍'], ['puzzle', 'Little Puzzles', '#9a6bea', '🧩'], ['memory', 'Memory Cards', '#f36ca4', '@panda'], ['spot', 'Find the Difference', '#16b5b0', '👀'], ['listen', 'Listen and Tap', '#e85d75', '🎧'], ['letters', 'Trace a Letter', '#7f7bf0', '✏️']];
+function Decks({ done }) { const [d, setD] = useState(null); useEffect(() => { speak('Which cards shall we open?'); }, []); return d ? <Cards list={d} done={() => done(d.length)} /> : <><h1 className="lask">Which cards shall we open?</h1><div className="lpath" style={{ '--c': '#f0569b' }}>{DECKS.map(([n, p, f]) => <button key={n} onClick={() => { pop(); setD(f()); }}><span className="lpp"><It x={p} /></span><b>{n}</b></button>)}</div></>; }
+const X = { cards: Decks, puzzle: Puzzle, memory: Memory, spot: Spot };
+export const LGAMES = [['cards', 'Flashcards', '#f0569b', '=Aa'], ['shapes', 'Match the Shapes', '#3f9bf5', '#yellow.star'], ['count', 'Count the Animals', '#4cb963', '@elephant'], ['abc', 'ABC Matching', '#ff7a59', '=Bb'], ['color', 'Color Detective', '#ffab2e', '🔍'], ['puzzle', 'Little Puzzles', '#9a6bea', '🧩'], ['memory', 'Memory Cards', '#f36ca4', '@panda'], ['spot', 'Find the Difference', '#16b5b0', '👀'], ['listen', 'Listen and Tap', '#e85d75', '🎧'], ['letters', 'Trace a Letter', '#7f7bf0', '✏️']];
 export const PlayGame = ({ kind, kid, done }) => X[kind] ? (Y => <Y kid={kid} done={done} />)(X[kind]) : <Rounds kind={kind} kid={kid} done={done} />;
 export { earn };

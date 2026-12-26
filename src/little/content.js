@@ -30,7 +30,7 @@ const letter = (l, i) => { const w = words(l), an = 'AEIOU'.includes(w[0].n[0].t
   acts: kid => [{ k: 'trace', ch: l, ask: `Trace the letter ${l} with your finger` }, tap(`Tap the letter ${l}`, T(l), some(ABC, opts(kid), [l]).map(T), `This is ${l}.`), tap(`Tap the ${w0.n}. Say ${w0.n}!`, w0, some(ABC.flatMap(words), opts(kid), w), x ? `Fox ends with X.` : `${l} is for ${w0.n}.`),
     { k: 'find', ask: `Find all the letter ${l}s`, items: mix([...Array(kid === 3 ? 2 : 3)].map((_, j) => ({ ...T(kid > 3 && j % 2 ? l.toLowerCase() : l), y: 1 })).concat(some(ABC, kid === 3 ? 2 : 5, [l]).map(T))) },
     ...(kid > 3 && !x ? [tap(`Which one starts with ${l}?`, one(w), some(ABC.filter(q => q !== l && !(l === 'C' && q === 'K') && !(l === 'K' && q === 'C')).map(q => words(q)[0]), 2), `${l} is for ${w0.n}.`)] : []), ...(kid === 5 && w0.n.length < 8 && !/[ '-]/.test(w0.n) ? [{ k: 'spell', ask: w0.p[0] === '@' ? 'What do we call this animal?' : 'What is this?', pic: w0.p, word: w0.n.toUpperCase() }] : [])] }; };
-const family = (end, list) => ({ t: `Words with -${end}`, y: 5, pic: list[0][0], tag: 'word', got: list.map(w => w[1]).join(','), toon: [{ bg: 'day', cast: ['pip:4:hop'], show: ['=' + end], by: 'pip', line: `Look! These letters say ${end}.` }, ...list.map(([p, w]) => sc('day', ['=' + w, p], `${w[0].toUpperCase()}, ${end}. ${w}!`)), bye("You can read! Now let's play!")],
+const family = (end, list) => ({ t: `Words with -${end}`, y: 5, pic: list[0][0], tag: 'word', got: list.map(w => w[1]).join(','), fam: list, toon: [{ bg: 'day', cast: ['pip:4:hop'], show: ['=' + end], by: 'pip', line: `Look! These letters say ${end}.` }, ...list.map(([p, w]) => sc('day', ['=' + w, p], `${w[0].toUpperCase()}, ${end}. ${w}!`)), bye("You can read! Now let's play!")],
   acts: () => [...some(list, 2).map(([p, w]) => tap(`Which word says ${w}?`, T(w), some(list.map(z => z[1]), 2, [w]).map(T), `This word says ${w}.`)), ...some(list, 2).map(([p, w]) => ({ k: 'spell', ask: `Make the word ${w}`, pic: p, word: w.toUpperCase() }))] });
 // ---------- Numbers ----------
 const NUM = 'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' '), CNT = ['@elephant elephant', '@turtle turtle', '@monkey monkey', '🐌 snail', '@frog frog', '@mouse mouse', '@bird bird', '@ladybug ladybug', '@fish fish', '@bee bee', '🍎 apple', '🍓 strawberry', '⭐ star', '🌸 flower', '🎈 balloon', '🍪 cookie', '🐝 bee', '🍋 lemon', '💙 heart', '🥕 carrot'].map(s => s.split(' '));
@@ -93,7 +93,37 @@ sub.push({ n: 'Colors and Shapes', c: '#f78a1e', i: '', ch: [...COLS.map(color),
 sub.push({ n: 'Animals', c: '#26703a', i: '', ch: [group('Farm animals', 'day', FARM, 'Welcome to the farm!', ['It gives us milk.', 'It loves mud.', 'It has soft wool.', 'It loves to swim.', 'It lays eggs.', 'It runs very fast.', 'It can climb high.']), group('Wild animals', 'day', WILD, "Let's go on a safari!", ['It is the king of the animals.', 'It is very, very big.', 'It swings in the trees.', 'It is the tallest animal.', 'It has black stripes.', 'It sleeps all winter.', 'It eats bamboo.']), group('Sea animals', 'sea', ['fish', 'whale', 'octopus', 'crab', 'turtle', 'starfish'], "Let's dive into the sea!", ['It swims with its fins.', 'It is as big as a bus!', 'It has eight arms.', 'It walks sideways.', 'It has a hard shell.', 'It looks like a star.']), sounds, group('Little garden friends', 'day', TINY, 'Look closely in the garden!', ['It has pretty wings.', 'It has black spots.', 'It makes honey.', 'It can fly and sing.', 'It jumps very far.', 'It loves cheese.']), homes, babies, special] }); sub[5].ord = [3, 0, 1, 2, 4, 5, 6, 7];
 Object.assign(sub[2], { n: 'My World', ord: [old(2, 3, 3, '🥭'), old(2, 4, 3, '👃'), old(2, 5, 3, '😀'), old(2, 6, 3, '☀️'), old(2, 7, 3, '🚌'), old(2, 9, 4, '🪥'), old(2, 8, 4, '🌙'), ...put(2, [manners])] });
 const OLD = ['🍎', '🔴', '☂️', '🧼', '🌙', '🧱']; Object.assign(sub[3], { n: 'Story Time', ord: [...put(3, STORIES), ...OLD.map((p, i) => old(3, i, i === 5 ? 4 : 3, p, 'story'))] });
-export const scenesOf = l => l.old ? toonOf(l).map(z => ({ ...z, line: z.line.replace('You did it! Now play the quiz!', "You are doing so well, sweetheart! Now let's play!") })) : l.toon;
+const PLACE = ['day', 'beach', 'farm', 'candy'], MOVE = ['hop', 'dance', 'spin', 'jump', 'wiggle', 'peek'];
+// The lesson's own friend hosts the cartoon, in a new place each time, and moves in another way in every scene
+export const scenesOf = (l, host = 'owl', turn = 0) => {
+  const t = l.old ? toonOf(l) : l.toon; if (l.tag === 'story') return t.filter(z => !/^You did it! Now play/.test(z.line));
+  const swap = c => c.replace(/^pip:([\d.]+):.*/, (_, x) => `${host}:${x}:HOSTMOVE`);
+  return t.filter(z => !/Now let's play!$|Now play the quiz!$/.test(z.line)).map((z, i) => ({ ...z, bg: z.bg === 'day' ? PLACE[turn % 4] : z.bg, by: z.by === 'pip' ? host : z.by, cast: z.cast.map(c => swap(c).replace('HOSTMOVE', MOVE[(turn + i) % 6])), line: z.line.replace(/^Hi! I am Pip\. Today we learn: (.*)$/, "Look and listen! $1").replace(/^Hello, little learner! /, '') }));
+};
+// Cards to flip: a picture in front, the word behind
+export const cardsOf = (l, kid) => {
+  const n = +l.got, g = l.got;
+  const list = l.tag === 'letter' && L[g] ? [{ p: '=' + g + g.toLowerCase(), w: g }, ...words(g).map(z => ({ p: z.p, w: z.n }))]
+    : l.tag === 'number' ? [n - 1, n, n + 1].filter(x => x > 0 && x < 21).map(x => ({ p: `${x}x${CNT[x - 1][0]}`, w: x + '' }))
+    : l.tag === 'color' && COL[g] ? things(g).slice(0, 4).map(z => ({ p: z.p, w: z.n })) : l.tag === 'shape' && SHP[g] ? [{ p: l.pic, w: g }, ...its(g).slice(0, 3).map(z => ({ p: z.p, w: z.n }))]
+    : l.tag === 'animal' && g.includes(',') ? some(g.split(','), 5).map(k => ({ p: '@' + k, w: k })) : l.tag === 'word' && g.includes(',') ? l.fam.map(([p, w]) => ({ p, w })) : null;
+  return list && kid === 3 ? list.slice(0, 3) : list;
+};
+export const DECKS = [['Letters', '=Aa', () => some(ABC, 8).map(a => { const z = one(words(a)); return { p: z.p, w: z.n, a }; })], ['Numbers', '=123', () => some([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 8).sort((a, b) => a - b).map(x => ({ p: `${x}x${CNT[x - 1][0]}`, w: x + '' }))], ['Colors', '#rainbow', () => some(COLS, 8).map(c => ({ p: `#${c}.blob`, w: c }))], ['Shapes', '#yellow.star', () => mix(SHPS).map((x, i) => ({ p: `#${HUES[i]}.${x}`, w: x }))], ['Animals', '@lion', () => some([...FARM, ...WILD, 'dog', 'cat', 'fish', 'frog', 'owl', 'whale'], 8).map(k => ({ p: '@' + k, w: k }))]];
+// Extra quiz questions for letters and numbers
+const more = l => l.tag === 'letter' && L[l.got] ? kid => { const w = words(l.got), rest = ABC.flatMap(words).filter(z => !['up', 'zzz', 'yellow', 'zero'].includes(z.n)); return w.slice(1).filter(z => !['up', 'zzz', 'yellow', 'zero'].includes(z.n)).map(z => tap(`Find the ${z.n}`, z, some(rest, opts(kid), w), `This is the ${z.n}.`)); }
+  : l.tag === 'number' ? kid => { const n = +l.got; const near = [n - 2, n + 2, n + 3, n + 4].filter(x => x > 0); return [...(n > 1 ? [tap(`What comes after ${n - 1}?`, T(n), some(near, opts(kid)).map(T), `${n - 1}, then ${n}.`)] : []), tap(`What comes before ${n + 1}?`, T(n), some(near, opts(kid)).map(T), `${n}, then ${n + 1}.`)]; } : null;
+// Practice first, then up to three quiz questions
+export function planOf(l, kid) {
+  const all = l.acts(kid), isTap = a => a.k === 'tap', key = a => (a.ask || a.askH) + '|' + (a.a?.p || a.a?.h || '');
+  if (l.story) return { prac: [], quiz: all };
+  let prac = all.filter(a => !isTap(a)); if (prac.length < 2) prac = [...prac, ...all.filter(isTap).slice(0, 2 - prac.length)];
+  const used = new Set(prac.map(key)), quiz = [], seen = new Set(); let spare = [];
+  for (let r = 0; r < 12 && quiz.length < 3; r++) for (const a of mix(l.acts(kid))) { if (quiz.length >= 3) break; const k = key(a); if (seen.has(k)) continue; if (isTap(a) && !used.has(k)) { seen.add(k); quiz.push(a); } else if (a.k === 'find' || isTap(a)) spare.push(a); }
+  for (const a of mix(spare)) if (quiz.length < 3 && !seen.has(key(a))) { seen.add(key(a)); quiz.push(a); }
+  if (quiz.length < 3 && more(l)) for (const a of more(l)(kid)) if (quiz.length < 3 && !seen.has(key(a))) quiz.push(a);
+  return { prac, quiz };
+}
 AGES[0].need = 1; AGES[0].n = 'Little Learners (ages 3 to 5)'; AGES[0].t = 'Little Learners';
 // The worlds shown on the home page
 export const WORLDS = [{ s: 1, n: 'ABC', c: '#ff7a59', p: '=ABC' }, { s: 0, n: 'Numbers', c: '#3f9bf5', p: '=123' }, { s: 4, n: 'Colors', c: '#ffab2e', p: '#rainbow' }, { s: 5, n: 'Animals', c: '#4cb963', p: '@lion' }, { s: 3, n: 'Stories', c: '#9a6bea', p: '📖' }, { s: 2, n: 'My World', c: '#f36ca4', p: '🌍' }, { go: 'lgames', n: 'Games', c: '#16b5b0', p: '🧩' }, { go: 'ldraw', n: 'Drawing', c: '#7f7bf0', p: '🎨' }];

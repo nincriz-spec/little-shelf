@@ -8,7 +8,7 @@ if (typeof document !== 'undefined') document.addEventListener('pointerup', () =
 // The nicest voice on this phone or computer, for lines without a recording
 const GOOD = [/natural/i, /samantha|ava|allison|karen|moira/i, /google us english/i, /aria|jenny|zira/i, /female/i];
 export function niceVoice() { const v = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); for (const g of GOOD) { const f = v.find(x => g.test(x.name) && !/\b(guy|davis|tony|ryan|male)\b/i.test(x.name)); if (f) return f; } return v[0]; }
-const robot = (t, end) => { if (!('speechSynthesis' in window)) return end(); const u = new SpeechSynthesisUtterance(t); const v = niceVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = .85; u.pitch = 1.1; u.onend = u.onerror = end; speechSynthesis.speak(u); };
+const robot = (t, end) => { if (!('speechSynthesis' in window)) return end(); const u = new SpeechSynthesisUtterance(t); u.text = t.replace(/^[a-z]+\|/, ''); const v = niceVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = .85; u.pitch = 1.1; u.onend = u.onerror = end; speechSynthesis.speak(u); };
 export const talking = () => busy;
 export function quiet() { turn++; busy = false; if (el && !el.paused) el.pause(); }
 export function say(...lines) {

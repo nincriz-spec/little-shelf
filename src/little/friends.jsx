@@ -54,7 +54,23 @@ const SEA = {
   bee: t => <><defs><G c="#ffcf3a" /></defs><ellipse cx="62" cy="42" rx="22" ry="32" transform="rotate(-24 62 42)" fill="#d6efff" opacity=".9" /><ellipse cx="102" cy="42" rx="22" ry="32" transform="rotate(24 102 42)" fill="#d6efff" opacity=".9" /><ellipse cx="82" cy="98" rx="56" ry="44" fill="url(#gffcf3a)" /><path d="M92 55q14 40 0 85M116 66q10 32 0 62" stroke={INK} strokeWidth="13" fill="none" /><Eye x={44} y={90} /><Eye x={70} y={90} /><Yap x={56} y={108} w={7} talk={t} /></>,
 };
 export const isFriend = k => !!(PETS[k] || SEA[k]);
-export function Animal({ k, talk, size, ...p }) {
+// What each of our friends wears. Drawn on top of the animal
+const petal = (x, y, r, c, m) => <g transform={`translate(${x} ${y})`}>{[0, 60, 120, 180, 240, 300].map(q => <circle key={q} cy={-r} r={r * .72} fill={c} transform={`rotate(${q})`} />)}<circle r={r * .6} fill={m} /></g>;
+const WEAR = {
+  owl: <g fill="none" stroke="#7a4bd0" strokeWidth="4.5"><circle cx="62" cy="58" r="19" fill="#ffffff30" /><circle cx="98" cy="58" r="19" fill="#ffffff30" /></g>,
+  elephant: <>{petal(112, 14, 11, '#ff7fb2', '#ffd23f')}{petal(92, 5, 7, '#ffb3d1', '#fff3a6')}</>,
+  panda: <><path d="M44 22q36-26 72 0" stroke="#ff6b5e" strokeWidth="6" fill="none" strokeLinecap="round" /><path d="M47 28q33-23 66 0" stroke="#ffcf26" strokeWidth="6" fill="none" strokeLinecap="round" /><path d="M50 34q30-20 60 0" stroke="#3f9bf5" strokeWidth="6" fill="none" strokeLinecap="round" /></>,
+  lion: <><path d="M50 106q30 16 60 0l4 12q-34 17-68 0z" fill="#e23b32" /><path d="M80 112l5 10 11 1-8 8 2 11-10-6-10 6 2-11-8-8 11-1z" fill="#ffd23f" stroke="#c98a00" strokeWidth="1.5" /></>,
+  bear: <><path d="M46 24Q60-14 112-6q16 4 20 22-14-8-24-2 6 6 6 12-34-14-68-2z" fill="#4f7fe0" /><path d="M44 28q36-16 72 0l-2 9q-34-14-68 0z" fill="#fff" /><circle cx="133" cy="20" r="8" fill="#fff" />{[[70, 10], [92, 6]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.5" fill="#ffd23f" />)}</>,
+  monkey: <><path d="M52 20q4-28 28-28t28 28z" fill="#5da35a" /><path d="M34 24q46-20 92 0-46 12-92 0z" fill="#458a46" /><path d="M53 14q27-8 54 0l1 6q-28-8-56 0z" fill="#ffd23f" /></>,
+  cat: <><path d="M46 72l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#ffd23f" stroke="#d99a00" strokeWidth="1.5" /><path d="M52 108q28 12 56 0l1 9q-29 12-58 0z" fill="#16b5b0" /><circle cx="80" cy="121" r="7" fill="#ffd23f" stroke="#d99a00" strokeWidth="1.5" /></>,
+  duck: <><ellipse cx="80" cy="136" rx="52" ry="15" fill="none" stroke="#ff6b5e" strokeWidth="15" /><ellipse cx="80" cy="136" rx="52" ry="15" fill="none" stroke="#fff" strokeWidth="15" strokeDasharray="22 26" /></>,
+  sheep: <><path d="M50 106q30 14 60 0l2 13q-32 14-64 0z" fill="#9a6bea" /><path d="M96 114l12 30-15 4-9-31z" fill="#8457d4" /><path d="M99 128l9-3M102 137l9-3" stroke="#fff" strokeWidth="3" /></>,
+  frog: <><path d="M32 62Q30 -10 80 -10t48 72" stroke="#2b7de0" strokeWidth="7" fill="none" /><rect x="25" y="52" width="17" height="30" rx="8" fill="#ffcf26" /><rect x="118" y="52" width="17" height="30" rx="8" fill="#ffcf26" /></>,
+  dog: <g transform="translate(16 -8) rotate(38 116 26)"><rect x="110" y="-4" width="12" height="44" rx="3" fill="#ff9f1c" /><path d="M110 40h12l-6 13z" fill="#f3d3a5" /><path d="M113.5 47h5l-2.5 6z" fill="#2b2b35" /><rect x="110" y="-8" width="12" height="8" rx="3" fill="#f57fb0" /></g>,
+  bunny: <><path d="M52 106q28 12 56 0l1 9q-29 12-58 0z" fill="#ff7a59" /><path d="M66 112l-4 26 14-3 5-22z" fill="#ff7a59" /><path d="M64 122l14-2M63 130l14-2" stroke="#fff" strokeWidth="3" /></>,
+};
+export function Animal({ k, talk, size, dress, ...p }) {
   const x = SEA[k] && !PETS[k];
-  return <svg viewBox="-4 -16 168 188" aria-hidden="true" style={size ? { width: size } : undefined} {...p}>{x ? SEA[k](talk) : <><Body p={PETS[k]} /><Head p={PETS[k]} talk={talk} /></>}</svg>;
+  return <svg viewBox="-4 -16 168 188" aria-hidden="true" style={size ? { width: size } : undefined} {...p}>{x ? SEA[k](talk) : <><Body p={PETS[k]} /><Head p={PETS[k]} talk={talk} />{dress && WEAR[k]}</>}</svg>;
 }

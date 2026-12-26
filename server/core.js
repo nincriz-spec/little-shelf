@@ -24,13 +24,13 @@ async function limit(db, k, max, ms) {
 }
 const WAYS = ['gcash', 'maya'], way = v => WAYS.includes(v) ? v : no(400, 'Please choose GCash or Maya.');
 const refOf = v => { const r = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return r.length >= 6 && r.length <= 20 ? r : no(400, 'Please check the reference number.'); };
-const KEYS = ['xp', 'days', 'at', 'best', 'tries', 'left', 'wrong', 'mocks', 'mock', 'kid', 'time', 'limit', 'extra', 'played', 'slips'];
+const KEYS = ['xp', 'days', 'at', 'best', 'tries', 'left', 'wrong', 'mocks', 'mock', 'child', 'turn', 'kid', 'time', 'limit', 'extra', 'played', 'slips'];
 function tidy(p, old) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) no(400, 'Progress could not be read.');
   const out = {}; for (const k of KEYS) if (p[k] !== undefined) out[k] = p[k];
   const best = { ...(old.best || {}) }; // Keeps the highest score when two devices are used
   for (const [k, v] of Object.entries(out.best || {})) if (/^[0-7]-\d-\d{1,2}$/.test(k) && Number.isFinite(v)) best[k] = Math.max(best[k] || 0, Math.min(10, v));
-  out.best = best; return out;
+  if (out.child !== undefined) out.child = String(out.child || '').replace(/[<>]/g, '').slice(0, 24); out.best = best; return out;
 }
 export async function handle(req, { db, ip }) {
   const url = new URL(req.url), route = req.method + ' ' + url.pathname.replace(/^\/api/, '');
