@@ -1,4 +1,5 @@
 import { Html } from '../ui.jsx';
+import It from '../little/It.jsx';
 // Four friends drawn for Little Shelf
 const eye = (x, y, r = 6) => <g className="eye" style={{ transformOrigin: `${x}px ${y}px` }}><circle cx={x} cy={y} r={r} fill="#14213d" /><circle cx={x + 2} cy={y - 2} r={r / 3} fill="#fff" /></g>;
 const Mouth = ({ x, y, w = 11, talk }) => talk ? <ellipse className="mouth" style={{ transformOrigin: `${x}px ${y}px` }} cx={x} cy={y} rx={w * .7} ry={w * .75} fill="#8a1c2c" /> : <path d={`M${x - w} ${y - 3}q${w} ${w} ${w * 2} 0`} stroke="#14213d" strokeWidth="4" fill="none" strokeLinecap="round" />;
@@ -17,7 +18,8 @@ const Back = ({ bg }) => <svg className="tbg" viewBox="0 0 400 225" preserveAspe
   : <><path fill={bg === 'rain' ? '#8fa9bd' : '#8ed3f5'} d="M0 0h400v225H0z" />{bg !== 'rain' && <><circle className="sunny" cx="352" cy="38" r="22" fill="#ffd23f" /><g className="cld" fill="#fff"><ellipse cx="90" cy="40" rx="34" ry="12" /><circle cx="82" cy="32" r="13" /><circle cx="100" cy="29" r="16" /></g></>}<path fill="#a9dd95" d="M0 160q90-44 200-14t200-16v95H0z" /><path fill="#72bd68" d="M0 184q120-28 230-8t170-10v59H0z" />{bg === 'road' && <><path fill="#5b6374" d="M0 186h400v39H0z" /><path stroke="#fff" strokeWidth="4" strokeDasharray="24 18" d="M0 206h400" /></>}{bg === 'rain' && Array.from({ length: 22 }, (_, i) => <path className="drop" style={{ animationDelay: (i * 7 % 10) / 10 + 's' }} key={i} d={`M${i * 19 + 4} -14l-5 16`} stroke="#dff0ff" strokeWidth="3" strokeLinecap="round" />)}</>}</svg>;
 export default function Cartoon({ s, talking }) {
   return <div className={'toon' + (s.pic ? ' teach' : '')}><Back bg={s.bg} />
-    {(s.things || []).filter(Boolean).map((t, i) => { const [e, x, y, mv, size] = t.split(':'); return <span key={i} className={'thing ' + (mv ? 't-' + mv : '')} style={{ left: x + '%', top: y + '%', fontSize: `calc(var(--u) * ${size})`, animationDelay: mv === 'pop' || mv === 'drop' ? i * .35 + 's' : undefined }}>{e}</span>; })}
+    {(s.things || []).filter(Boolean).map((t, i) => { const [e, x, y, mv, size] = t.split(':'); return <span key={i} className={'thing ' + (mv ? 't-' + mv : '')} style={{ left: x + '%', top: y + '%', fontSize: `calc(var(--u) * ${size})`, animationDelay: mv === 'pop' || mv === 'drop' ? i * .35 + 's' : undefined }}>{e[0] === '@' || e[0] === '#' ? <It x={e} talk={talking && e === '@' + s.by} /> : e}</span>; })}
+    {s.show && <div className={'lshow3 n' + s.show.length}>{s.show.map((x, i) => <It key={i} x={x} />)}</div>}
     {s.pic && <Html className="board" h={s.pic} />}
     {s.cast.map(c => { const [who, x, mv] = c.split(':'); return <div key={who} className={'who2 ' + (mv ? 'm-' + mv : '')} style={{ left: x + '%' }}><Friend who={who} talk={talking && s.by === who} /></div>; })}
     {s.snd && <div className="snd">{s.snd}</div>}</div>;
