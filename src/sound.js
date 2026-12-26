@@ -17,3 +17,13 @@ export const fanfare = () => { [[523, 0, .16], [523, .16, .16], [523, .32, .16],
 export const sparkle = () => [1319, 1568, 2093, 2637].forEach((f, i) => note(f, i * .06, .25, .05));
 export const boing = () => { const c = ac(); if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(620, t + .16); o.frequency.exponentialRampToValueAtTime(330, t + .34); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.0001, t + .4); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .42); };
 export const party = () => { fanfare(); clap(2.4); [.1, .45, .9].forEach(t => noise(t, .14, .22, 700)); setTimeout(sparkle, 1300); };
+
+// A happy tune to dance to. Returns a function that stops it
+export function danceTune(sec = 10) { const c = ac(); if (!c) return () => {}; const out = c.createGain(), t0 = c.currentTime + .05, b = .25; out.gain.value = .9; out.connect(c.destination);
+  const n = (f, at, len, vol, type) => { const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + .015); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + len); o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + len + .02); };
+  const mel = [523, 659, 784, 659, 880, 784, 659, 0, 587, 698, 880, 698, 784, 659, 523, 0], bass = [131, 131, 175, 196];
+  for (let i = 0; i * b < sec; i++) { if (mel[i % 16]) n(mel[i % 16], i * b, .22, .07, 'triangle'); if (i % 2 === 0) n(bass[(i >> 2) % 4], i * b, .2, .1, 'square'); if (i % 2) n(1800, i * b, .04, .025, 'square'); if (i % 4 === 0) n(70, i * b, .16, .22, 'sine'); }
+  return () => { out.gain.setTargetAtTime(0, c.currentTime, .05); }; }
+export const drum = i => { const c = ac(); if (!c) return; note([392, 523, 659, 784, 880][i % 5], 0, .18, .09, 'square'); noise(0, .08, .2, 300); };
+export const chomp = () => [0, .16, .32].forEach(t => noise(t, .07, .28, 500));
+export const whoosh = () => noise(0, .5, .2, 900);

@@ -3,10 +3,10 @@ import { AGES, count, dayKey, key, nextUp, passed, short, streak, today, total, 
 import { Art, Confetti, Icon } from '../art.jsx';
 import { Bar, Html, Title, useApp } from '../ui.jsx';
 import { boing, ding, oops, party } from '../sound.js';
-import { after, say } from '../voice.js';
+import { after, getReady, say } from '../voice.js';
 import { Animal } from '../little/friends.jsx';
 import { lessons } from '../little/content.js';
-import { PALS, meet } from '../little/pals.js';
+import { MORE, PALS, meet } from '../little/pals.js';
 import { DAYS, PRICES, SELL, TRIAL_DAYS } from '../../shared/plans.js';
 import './front.css';
 // The friend who welcomes each age, and what that age learns
@@ -44,6 +44,7 @@ function Return({ P, me, pick }) {
     {others.length > 0 && <div className="fmore">{others.map(i => { const [x, y] = pct(P, i); return <button key={i} onClick={() => pick(i)}><span className="fmini"><Face i={i} /></span><span><b>{AGES[i].t}</b><Bar v={x} of={y} /></span></button>; })}</div>}</div></section>;
 }
 export default function Front() {
+  useEffect(() => { const t = setTimeout(() => getReady(meet[1], meet[2], meet[4], MORE[3]), 900); return () => clearTimeout(t); }, []);
   const { P, me, change, go } = useApp(), pick = i => { change(p => { p.at = i; }); go('home'); }, join = () => go('auth', { mode: 'signup' }), back = total(P) > 0, low = Math.min(...SELL.map(i => PRICES[i]));
   return <div className="front">{back ? <Return P={P} me={me} pick={pick} /> : <section className="fhero"><Spark s={{ left: '6%', top: '16%', width: 30 }} /><Spark s={{ right: '7%', top: '12%', width: 22 }} /><Spark s={{ left: '47%', top: '8%', width: 18 }} /><div className="wrap"><div className="ftxt"><Title>What will you <span>discover</span> today?</Title><p>Fun lessons, games and quizzes for ages 3 to 18, plus a Civil Service Exam reviewer.</p><button className="fbtn big" onClick={() => document.getElementById('ages').scrollIntoView({ behavior: 'smooth' })}>Start learning free<Go /></button><small>No account needed to try.{me ? '' : <> Already joined? <button className="link" onClick={() => go('auth', { mode: 'login' })}>Log in</button></>}</small></div>
       <div className="fart"><span className="fl fbulb"><Bulb /></span><span className="fl fpen"><Pencil /></span><span className="fl fa1">A</span><span className="fl fa2">7</span><Books /><Friend p="peony" cls="p1" /><Friend p="twinky" cls="p2" cap /><Friend p="rory" cls="p3" /><span className="ftip">Tap a friend!</span></div></div></section>}

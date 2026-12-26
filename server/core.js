@@ -24,7 +24,7 @@ async function limit(db, k, max, ms) {
 }
 const WAYS = ['gcash', 'maya'], way = v => WAYS.includes(v) ? v : no(400, 'Please choose GCash or Maya.');
 const refOf = v => { const r = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return r.length >= 6 && r.length <= 20 ? r : no(400, 'Please check the reference number.'); };
-const KEYS = ['xp', 'days', 'at', 'best', 'tries', 'left', 'wrong', 'mocks', 'mock', 'child', 'turn', 'kid', 'time', 'limit', 'extra', 'played', 'slips'];
+const KEYS = ['xp', 'days', 'at', 'best', 'tries', 'left', 'wrong', 'mocks', 'mock', 'park', 'child', 'turn', 'kid', 'time', 'limit', 'extra', 'played', 'slips'];
 function tidy(p, old) {
   if (!p || typeof p !== 'object' || Array.isArray(p)) no(400, 'Progress could not be read.');
   const out = {}; for (const k of KEYS) if (p[k] !== undefined) out[k] = p[k];

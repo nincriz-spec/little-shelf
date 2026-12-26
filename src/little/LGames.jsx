@@ -17,7 +17,7 @@ export const ALLK = ALL, ROUND = {
   letters: () => ({ k: 'trace', ch: one(ABC), ask: 'Trace the letter with your finger' }),
 };
 function Rounds({ kind, kid, done }) {
-  const R = kind === 'shapes' ? 2 : 5, [n, setN] = useState(0), a = useMemo(() => ROUND[kind](kid), [n, kind, kid]), good = useRef(0);
+  const R = kind === 'shapes' ? 2 : 5, [n, setN] = useState(0), [first] = useState(() => Math.floor(Math.random() * 5)), a = useMemo(() => { const q = ROUND[kind](kid); return q.k === 'tap' ? { ...q, skin: ['balloon', 'feed', 'rocket', 'peek', 'bubble'][(n + first) % 5], pal: ['frog', 'monkey', 'lion', 'panda'][n % 4] } : q; }, [n, kind, kid]), good = useRef(0);
   useEffect(() => { speak(askOf(a)); }, [a]);
   return <><h1 className="lask">{a.ear ? 'Listen! Which one is it?' : askOf(a)}</h1><button className="lhear" onClick={() => speak(askOf(a))}>Tap to hear me</button><Act key={n} a={a} done={m => { if (!m) good.current++; n + 1 === R ? done(Math.max(1, good.current)) : setN(n + 1); }} /></>;
 }
