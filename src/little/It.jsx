@@ -14,6 +14,7 @@ export default function It({ x, name, talk, fun }) {
   if (k === '@' && isFriend(t)) return <span className="it an" {...label}><Animal k={t} talk={talk} /></span>;
   if (x === '#rainbow') return <span className="it sh" {...label}><Rainbow /></span>;
   if (k === '#') { const [c, s] = t.split('.'); return <span className="it sh" {...label}><Shape c={c} s={s} /></span>; }
+  if (k === '!') return <span className="it fl2" {...label}><img src={`/flags/${t}.svg`} alt="" draggable="false" /></span>;
   if (k === '=') return <span className={'it tx' + (t.length > 5 ? ' long' : t.length > 2 ? ' mid' : '')}>{t}</span>;
   return <span className="it mo" {...label}>{x}</span>;
 }

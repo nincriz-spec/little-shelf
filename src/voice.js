@@ -16,8 +16,9 @@ export function niceVoice() { const v = speechSynthesis.getVoices().filter(v => 
 const robot = (t, end) => { if (!('speechSynthesis' in window)) return end(); const u = new SpeechSynthesisUtterance(t); u.text = t.replace(/^[a-z]+\|/, ''); const v = niceVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = .85; u.pitch = 1.1; u.onend = u.onerror = end; speechSynthesis.speak(u); };
 export const talking = () => busy;
 export function quiet() { turn++; busy = false; if (el && !el.paused) el.pause(); }
+export const beforeSay = { f: null }; // Pauses a song when someone talks
 export function say(...lines) {
-  quiet(); if ('speechSynthesis' in window) speechSynthesis.cancel(); const me = ++turn, list = lines.flat().filter(Boolean); busy = true; getReady(list);
+  beforeSay.f?.(); quiet(); if ('speechSynthesis' in window) speechSynthesis.cancel(); const me = ++turn, list = lines.flat().filter(Boolean); busy = true; getReady(list);
   const next = () => { if (me !== turn) return; const t = list.shift(); if (!t) { busy = false; return; } const p = player(); let used = false; const over = () => { if (!used) { used = true; next(); } }, miss = () => { if (used || me !== turn) return; used = true; robot(t, next); };
     p.onended = over; p.onerror = miss; p.src = store.get(id(t)) || `/voice/${id(t)}.mp3`; p.play().catch(e => { if (e.name === 'NotAllowedError') over(); }); };
   next();

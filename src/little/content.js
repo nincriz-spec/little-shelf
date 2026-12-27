@@ -3,9 +3,10 @@
 import { AGES } from '../data/lessons.js';
 import { toonOf } from '../data/toons.js';
 import more5 from './more.js';
+import steps from './steps.js';
 const mix = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const some = (a, n, not = []) => mix(a.filter(x => !not.some(y => (y.p || y) === (x.p || x)))).slice(0, n), one = a => a[Math.floor(Math.random() * a.length)];
-const I = (p, n) => ({ p, n }), T = t => ({ p: '=' + t, n: t }), opts = kid => kid === 3 ? 1 : 2; // Age 3 sees two choices, ages 4 and 5 see three
+const I = (p, n) => ({ p, n }), T = t => ({ p: '=' + t, n: t }), opts = kid => kid - 2; // Age 3 sees two choices, ages 4 and 5 see three
 const tap = (ask, a, others, x) => ({ k: 'tap', ask, a, o: others, x });
 const sc = (bg, show, line, more = {}) => ({ bg, cast: ['pip:4:'], show, by: 'pip', line, ...more });
 const act = (bg, thing, move, line, snd, size = 170) => ({ bg, cast: ['pip:4:'], things: [`${thing}:58:26:${move}:${size}`], by: 'pip', line, snd });
@@ -107,7 +108,7 @@ export const cardsOf = (l, kid) => {
   const list = l.tag === 'letter' && L[g] ? [{ p: '=' + g + g.toLowerCase(), w: g }, ...words(g).map(z => ({ p: z.p, w: z.n }))]
     : l.tag === 'number' ? [n - 1, n, n + 1].filter(x => x > 0 && x < 21).map(x => ({ p: `${x}x${CNT[x - 1][0]}`, w: x + '' }))
     : l.tag === 'color' && COL[g] ? things(g).slice(0, 4).map(z => ({ p: z.p, w: z.n })) : l.tag === 'shape' && SHP[g] ? [{ p: l.pic, w: g }, ...its(g).slice(0, 3).map(z => ({ p: z.p, w: z.n }))]
-    : l.tag === 'animal' && g.includes(',') ? some(g.split(','), 5).map(k => ({ p: '@' + k, w: k })) : l.tag === 'word' && g.includes(',') ? some(l.fam, 5).map(([p, w]) => ({ p, w })) : null;
+    : l.tag === 'animal' && g.includes(',') ? some(g.split(','), 5).map(k => ({ p: '@' + k, w: k })) : l.tag === 'word' && l.fam ? some(l.fam, 5).map(([p, w]) => ({ p, w })) : null;
   return list && kid === 3 ? list.slice(0, 3) : list;
 };
 export const DECKS = [['Letters', '=Aa', () => some(ABC, 8).map(a => { const z = one(words(a)); return { p: z.p, w: z.n, a }; })], ['Numbers', '=123', () => some([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 8).sort((a, b) => a - b).map(x => ({ p: `${x}x${CNT[x - 1][0]}`, w: x + '' }))], ['Colors', '#rainbow', () => some(COLS, 8).map(c => ({ p: `#${c}.blob`, w: c }))], ['Shapes', '#yellow.star', () => mix(SHPS).map((x, i) => ({ p: `#${HUES[i]}.${x}`, w: x }))], ['Animals', '@lion', () => some([...FARM, ...WILD, 'dog', 'cat', 'fish', 'frog', 'owl', 'whale'], 8).map(k => ({ p: '@' + k, w: k }))]];
@@ -126,10 +127,16 @@ export function planOf(l, kid) {
   return { prac, quiz };
 }
 // The newer lessons, then every world from youngest to oldest
-const extra = more5({ I, T, A, tap, some, one, mix, sc, S, NUM, family }); for (const s in extra) { sub[s].ord.push(...put(+s, extra[s])); sub[s].ord = sub[s].ord.map((i, j) => [i, j]).sort((a, b) => sub[s].ch[a[0]].y - sub[s].ch[b[0]].y || a[1] - b[1]).map(x => x[0]); }
+const H = { I, T, A, tap, some, one, mix, sc, S, NUM, family, L, words }, m5 = more5(H), extra = m5.lists, step = steps(H, m5.makers);
+sub.push({ n: 'Countries', c: '#2f9e8f', i: '', ch: [], ord: [] });
+for (const list of [extra, step]) for (const s in list) sub[s].ord.push(...put(+s, list[s]));
+for (const x of sub) x.ord = x.ord.map((i, j) => [i, j]).sort((a, b) => x.ch[a[0]].y - x.ch[b[0]].y || a[1] - b[1]).map(z => z[0]);
 export const LESSONS = sub.reduce((t, x) => t + x.ord.length, 0);
 AGES[0].need = 1; AGES[0].n = 'Little Learners (ages 3 to 5)'; AGES[0].t = 'Little Learners';
 // The worlds shown on the home page
-export const WORLDS = [{ s: 1, n: 'ABC', c: '#ff7a59', p: '=ABC' }, { s: 0, n: 'Numbers', c: '#3f9bf5', p: '=123' }, { s: 4, n: 'Colors', c: '#ffab2e', p: '#rainbow' }, { s: 5, n: 'Animals', c: '#4cb963', p: '@lion' }, { s: 3, n: 'Stories', c: '#9a6bea', p: '📖' }, { s: 2, n: 'My World', c: '#f36ca4', p: '🌍' }, { go: 'lgames', n: 'Games', c: '#16b5b0', p: '🧩' }, { go: 'ldraw', n: 'Drawing', c: '#7f7bf0', p: '🎨' }];
-export const lessons = (s, kid) => sub[s].ord.filter(i => sub[s].ch[i].y <= kid);
+export const WORLDS = [{ s: 1, n: 'ABC', c: '#ff7a59', p: '=ABC' }, { s: 0, n: 'Numbers', c: '#3f9bf5', p: '=123' }, { s: 4, n: 'Colors', c: '#ffab2e', p: '#rainbow' }, { s: 5, n: 'Animals', c: '#4cb963', p: '@lion' }, { s: 3, n: 'Stories', c: '#9a6bea', p: '📖' }, { s: 2, n: 'My World', c: '#f36ca4', p: '🌻' }, { s: 6, n: 'Countries', c: '#2f9e8f', p: '!ph' }, { go: 'lgames', n: 'Games', c: '#16b5b0', p: '🧩' }, { go: 'ldraw', n: 'Drawing', c: '#7f7bf0', p: '🎨' }];
+// Each age has its own lessons. Nothing is shared between ages
+export const lessons = (s, kid) => sub[s].ord.filter(i => sub[s].ch[i].y === kid);
+export const everyLesson = s => sub[s].ord;
+export const ageOf = (s, i) => sub[s].ch[i].y;
 export { some, one, mix, tap, I, A, T, FARM, WILD, COLS, things, SHPS, its, HUES, ABC, words, NUM, BABY };

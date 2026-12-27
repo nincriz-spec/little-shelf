@@ -1,6 +1,6 @@
 // More lessons for ages 3 to 5. Built from small tables with the helpers in content.js
 export default function more({ I, T, A, tap, some, one, mix, sc, S, NUM, family }) {
-  const n3 = kid => kid === 3 ? 1 : 2, open = (line, show, bg = 'day') => ({ bg, cast: ['pip:4:hop'], show, by: 'pip', line });
+  const n3 = kid => kid - 2, open = (line, show, bg = 'day') => ({ bg, cast: ['pip:4:hop'], show, by: 'pip', line });
   // A picture lesson. Each row: picture, word, what the voice says, and a riddle that only this row answers
   const pics = (t, y, intro, rows, bg = 'day') => ({ t, y, pic: rows[0][0], tag: 'word', got: rows.map(r => r[1]).join(','), fam: rows.map(r => [r[0], r[1]]), toon: [open(intro, rows.slice(0, 3).map(r => r[0]), bg), ...rows.map(([p, , line]) => sc(bg, [p], line))],
     acts: kid => { const R = some(rows, 4), others = r => some(rows.filter(x => x !== r), n3(kid)).map(x => I(x[0], x[1])), s = rows.filter(r => /^[a-z]{3,5}$/.test(r[1])); return [...R.slice(0, 1).map(r => tap(`Find the ${r[1]}`, I(r[0], r[1]), others(r), r[2])), ...R.slice(1).map(r => tap(r[3], I(r[0], r[1]), others(r), r[2])), ...(kid === 5 && s.length ? [one(s)].map(r => ({ k: 'spell', ask: `Make the word ${r[1]}`, pic: r[0], word: r[1].toUpperCase() })) : [])]; } });
@@ -91,5 +91,5 @@ export default function more({ I, T, A, tap, some, one, mix, sc, S, NUM, family 
     st('The Star Who Was Afraid of the Dark', 5, '⭐', [S('night', '', '⭐:40:22:shake:170', '', 'High in the sky lived a little star. She was afraid of the dark.'), S('night', '', '⭐:18:28::140 🌙:58:10:float:170', '', 'Why do you hide? asked the moon.', 'Hmm?'), S('night', '', '⭐:18:28:shake:140 🌙:58:10::170', '', 'It is so dark, said the star. I am scared.'), S('night', '', '⭐:18:28::140 🌙:58:10:hop:170', '', 'Look down, said the moon. See who needs your light.'), S('night', '', '@mouse:36:42:shake:150', 'mouse', 'I am lost. It is too dark to go home!'), S('night', '', '⭐:52:4:pop:150 @mouse:26:44:hop:140', '', 'The little star took a breath and shined, brighter and brighter!', 'Ting!'), S('night', '', '⭐:52:4:float:150 @mouse:20:44:hop:140 🏠:66:46::120', 'mouse', 'I can see my house! Thank you, little star!', 'Hooray!'), S('night', '', '⭐:38:14:float:200', '', 'The star smiled. The dark is not scary when you can shine.')],
       [tap('What was the star afraid of?', I('🌑', 'the dark'), [I('🍎', 'an apple'), I('🌈', 'a rainbow')], 'She was afraid of the dark.'), tap('Who was lost?', A('mouse'), [A('lion'), A('whale')], 'The mouse was lost.'), tap('Who talked to the star?', I('🌙', 'the moon'), [I('☀️', 'the sun'), A('fish')], 'The moon talked to her.')]),
   ];
-  return { 0: numbers, 1: abc, 2: world, 3: stories, 4: colors, 5: animals };
+  return { lists: { 0: numbers, 1: abc, 2: world, 3: stories, 4: colors, 5: animals }, makers: { open, pics, plain, pickN, st } };
 }
