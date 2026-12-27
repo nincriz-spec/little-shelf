@@ -13,6 +13,7 @@ import { Account, Checkout, Plans } from './screens/Account.jsx';
 import { Game } from './screens/Games.jsx';
 import { alertSound } from './sound.js';
 import { LittleAsk, LittleDraw, LittlePark, LittleGame, LittleGames, LittleGrown, LittleHome, LittleLesson, LittleStickers, LittleWorld, Rest, addTime, overTime } from './little/Little.jsx';
+import Install from './install.jsx';
 import { Privacy, Terms } from './screens/Legal.jsx';
 
 const SCREENS = { home: Home, levels: Levels, subject: Subject, lesson: Lesson, run: Run, result: Result, mockstart: MockStart, mock: Mock, mockresult: MockResult, auth: Auth, account: Account, plans: Plans, checkout: Checkout, game: Game, privacy: Privacy, terms: Terms };
@@ -77,7 +78,7 @@ export default function App() {
   const Screen = rest ? Rest : little ? LITTLE[view.name] : LITTLE[view.name] && !SCREENS[view.name] ? Home : MEMBER.includes(view.name) && !me ? Auth : SCREENS[view.name];
   return <Ctx.Provider value={app}>
     {!little && <header><div className="wrap row sp"><button className="logo" aria-label="Little Shelf, home" onClick={() => go('levels')}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h7v19H3z" fill="#d3401f" /><path d="M11 9h6v15h-6z" fill="#ffc928" /><path d="M19 7l6-2 5 18-6 2z" fill="#1f5fbf" /><path d="M1 25h30v4H1z" fill="#8a4b22" /></svg><span>Little Shelf</span></button>
-      <div className="row nav">{me === undefined ? null : me ? <button className="acct" onClick={() => go('account', wait ? { tab: 'dash' } : {})}><i>{me.user.name[0].toUpperCase()}</i>My account{wait > 0 && <span className="badge" aria-label={`${wait} new payments`}>{wait}</span>}</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>}
+      <div className="row nav">{start0 && <Install cls="insh" />}{me === undefined ? null : me ? <button className="acct" onClick={() => go('account', wait ? { tab: 'dash' } : {})}><i>{me.user.name[0].toUpperCase()}</i>My account{wait > 0 && <span className="badge" aria-label={`${wait} new payments`}>{wait}</span>}</button> : <button className="go in" onClick={() => go('auth', { mode: 'login' })}><Icon i="user" />Log in</button>}</div></div></header>}
     <main className={little || FULL.includes(view.name) ? '' : 'wrap body'}>{!saved && me && <p className="warn wrap" role="status">Your latest scores are not saved to your account yet. We will keep trying.</p>}<Screen key={view.id} {...view} /></main>
     {(!little || view.name === 'lgrown') && <footer className={little ? 'lfoot' : undefined}><div className="wrap"><button className="link" onClick={() => go('plans')}>Plans</button><button className="link" onClick={() => go('privacy')}>Privacy</button><button className="link" onClick={() => go('terms')}>Terms</button>{(start0 || (a > 5 && !plain)) && <p className="sm" style={{ margin: 0 }}>Civil Service lessons are independent practice material, not from or approved by the Civil Service Commission.</p>}</div></footer>}
   </Ctx.Provider>;

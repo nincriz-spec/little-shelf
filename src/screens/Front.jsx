@@ -8,6 +8,7 @@ import { Animal } from '../little/friends.jsx';
 import { lessons } from '../little/content.js';
 import { MORE, PALS, meet } from '../little/pals.js';
 import { DAYS, PRICES, SELL, TRIAL_DAYS } from '../../shared/plans.js';
+import { InstallCard } from '../install.jsx';
 import './front.css';
 // The friend who welcomes each age, and what that age learns
 export const HOST = ['bunny', 'dog', 'monkey', 'owl', 'lion', 'elephant'];
@@ -52,5 +53,6 @@ export default function Front() {
     {!back && <section className="wrap fq"><div className="fqt"><h2 className="fh">Bet you can't stop at one!</h2><p>Three quick questions. How many can you get?</p><span className="fqa"><Animal k="monkey" dress /></span></div><TryIt join={join} me={me} /></section>}
     <section className="wrap"><div className="fcse"><div className="fct"><Art n="General" /><div><h2>Civil Service Exam</h2><p>Lessons, practice and timed mock exams.</p></div></div><div className="fcp">{[7, 6].map(i => <button key={i} onClick={() => pick(i)}><span><strong>{short(AGES[i])}</strong>{AGES[i].t}</span><Go /></button>)}</div></div></section>
     {!back && <section className="wrap fwhy"><h2 className="fh">Learning that feels like play</h2><div className="fw4"><div className="w1"><div className="fpals">{['cat', 'frog', 'panda', 'duck'].map(k => <Animal key={k} k={k} dress />)}</div><h3>Friends who teach</h3><p>Little ones hear a warm voice that says hello by name and cheers them on.</p></div><div className="w2"><div className="fwq"><span>7 × 8 = 56</span><i><Icon i="check" /></i></div><h3>Every answer explained</h3><p>Got it wrong? You'll see why, so it sticks.</p></div><div className="w3"><div className="fwb" aria-hidden="true">{[34, 52, 44, 70, 60, 88, 100].map((h, i) => <i key={i} style={{ height: h + '%', animationDelay: i * .08 + 's' }} />)}</div><h3>See yourself grow</h3><p>Points, streaks and stickers show how far you've come.</p></div></div></section>}
+    <InstallCard />
     {!me && <section className="wrap"><div className="fjoin"><div><h2>Open every lesson, free for {TRIAL_DAYS} days</h2><p>No payment needed to try. After that, plans start at ₱{low} for {DAYS} days.</p><div className="row"><button className="fbtn" onClick={join}>Create a free account<Go /></button><button className="fbtn alt" onClick={() => go('plans')}>See the plans</button></div></div><div className="fjp"><Animal k="panda" dress talk /><Animal k="bunny" dress /><Animal k="sheep" dress /></div></div></section>}</div>;
 }

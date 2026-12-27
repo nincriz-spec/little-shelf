@@ -1,0 +1,2 @@
+{ "id": "/", "name": "Little Shelf", "short_name": "Little Shelf", "description": "Fun lessons, games and quizzes for ages 3 to 18, plus a Civil Service Exam reviewer.", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#dccfff", "theme_color": "#dccfff", "lang": "en", "categories": ["education", "kids"],
+  "icons": [ { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }
