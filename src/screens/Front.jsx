@@ -50,7 +50,7 @@ function Return({ P, me, pick }) {
 // Hear a real song from the lessons
 function SongTile() {
   const [on, setOn] = useState(false), au = useRef(null); useEffect(() => () => au.current?.pause(), []);
-  const tap = () => { boing(); hush(); if (!au.current) { au.current = new Audio('/songs/hello.mp3'); au.current.onpause = au.current.onended = () => setOn(false); au.current.onplay = () => setOn(true); } on ? au.current.pause() : au.current.play().catch(() => {}); };
+  const tap = () => { boing(); hush(); if (!au.current) { au.current = new Audio('/songs/hello.mp3?v=3'); au.current.onpause = au.current.onended = () => setOn(false); au.current.onplay = () => setOn(true); } on ? au.current.pause() : au.current.play().catch(() => {}); };
   return <button className={'bt bsong' + (on ? ' on' : '')} onClick={tap}><span className="bpals">{['monkey', 'cat', 'frog'].map(k => <Animal key={k} k={k} dress talk={on} />)}</span><span className="btx"><b>Songs to sing along</b><span>{on ? 'Tap to stop' : 'Tap to hear one'}</span></span><span className="beq" aria-hidden="true">{[...Array(9)].map((_, i) => <i key={i} style={{ animationDelay: -i * .17 + 's' }} />)}</span></button>;
 }
 const DIP = [[8, 34], [24, 22], [40, 32], [55, 42], [60, 68], [86, 72], [89, 46], [55, 42]];

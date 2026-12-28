@@ -10,7 +10,7 @@ const I = (p, n) => ({ p, n }), T = t => ({ p: '=' + t, n: t }), opts = kid => k
 const tap = (ask, a, others, x) => ({ k: 'tap', ask, a, o: others, x });
 const sc = (bg, show, line, more = {}) => ({ bg, cast: ['pip:4:'], show, by: 'pip', line, ...more });
 const act = (bg, thing, move, line, snd, size = 170) => ({ bg, cast: ['pip:4:'], things: [`${thing}:58:26:${move}:${size}`], by: 'pip', line, snd });
-const bye = (line = "You are doing so well, sweetheart! Now let's play!") => ({ bg: 'day', cast: ['pip:8:hop'], things: ['@bunny:34:34:hop:130', '@cat:56:34:hop:130', '@duck:77:34:hop:130'], snd: 'Hooray!', by: 'pip', line });
+const bye = (line = "You are doing so well, friend! Now let's play!") => ({ bg: 'day', cast: ['pip:8:hop'], things: ['@bunny:34:34:hop:130', '@cat:56:34:hop:130', '@duck:77:34:hop:130'], snd: 'Hooray!', by: 'pip', line });
 export const SAY = { dog: 'Aw! Aw! Aw!', cat: 'Meow! Meow!', cow: 'Moo! Moo!', pig: 'Oink! Oink!', sheep: 'Baa! Baa!', duck: 'Quack! Quack!', chicken: 'Tok! Tok! Tok!', horse: 'Neigh! Neigh!', goat: 'Meh! Meh!', lion: 'Roar! Roar!', tiger: 'Grr! Grr!', elephant: 'Toot! Toot!', monkey: 'Ooh! Ooh! Aah!', bear: 'Grrr! Grrr!', frog: 'Ribbit! Ribbit!', mouse: 'Squeak! Squeak!', owl: 'Hoo! Hoo!', bird: 'Tweet! Tweet!', bee: 'Buzz! Buzz!', whale: 'Whoosh!', fish: 'Blub! Blub!' };
 const A = k => I('@' + k, k);
 // ---------- ABC ----------

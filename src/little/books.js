@@ -38,5 +38,5 @@ export const BOOKS = [
 const NAMES = /^(I|Benny|Mimi|Rory|Peony|Dotty|Lola)$/, clean = w => w.replace(/^[^A-Za-z']+|[^A-Za-z']+$/g, '');
 export const wordsOf = t => t.split(' '), wordLine = w => { const c = clean(w); return 'read|' + (NAMES.test(c) ? c : c.toLowerCase()); }, pageLine = t => 'read|' + t;
 export const booksFor = y => BOOKS.filter(b => b.y === y), bookOf = id => BOOKS.find(b => b.id === id);
-export const READHI = ["Let's read a story together!", 'Pick a book, sweetheart!'], MYTURN = "Now it's your turn! Can you read it to me? Tap a word if you need help.", READDONE = ["Wow! You read a whole book! I'm so proud of you!", 'You are a reader! Hooray!'], ASKQ = "Let's see what you remember!";
+export const READHI = ["Let's read a story together!", 'Pick a book, friend!'], MYTURN = "Now it's your turn! Can you read it to me? Tap a word if you need help.", READDONE = ["Wow! You read a whole book! I'm so proud of you!", 'You are a reader! Hooray!'], ASKQ = "Let's see what you remember!";
 export const bookLines = () => [...READHI, MYTURN, ...READDONE, ASKQ, ...BOOKS.flatMap(b => [pageLine(b.t + (/[!?]$/.test(b.t) ? '' : '.')), ...b.pages.flatMap(p => [pageLine(p.text), ...wordsOf(p.text).map(wordLine)]), ...b.ask.flatMap(a => [a.ask, a.x])])];
