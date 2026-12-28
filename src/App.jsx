@@ -14,13 +14,13 @@ import Auth from './screens/Auth.jsx';
 import { Account, Checkout, Plans } from './screens/Account.jsx';
 import { Game } from './screens/Games.jsx';
 import { alertSound } from './sound.js';
-import { LittleAsk, LittleDraw, LittlePark, LittleGame, LittleGames, LittleGrown, LittleAge, LittleMusic, LittleSong, LittleHome, LittleLesson, LittleStickers, LittleWorld, Rest, addTime, overTime } from './little/Little.jsx';
+import { LittleAsk, LittleDraw, LittlePark, LittleGame, LittleGames, LittleGrown, LittleAge, LittleBooks, LittleRead, LittleMusic, LittleSong, LittleHome, LittleLesson, LittleStickers, LittleWorld, Rest, addTime, overTime } from './little/Little.jsx';
 import Install from './install.jsx';
 import { Privacy, Terms } from './screens/Legal.jsx';
 
 const SCREENS = { home: Home, levels: Levels, subject: Subject, lesson: Lesson, run: Run, result: Result, mockstart: MockStart, mock: Mock, mockresult: MockResult, auth: Auth, account: Account, plans: Plans, checkout: Checkout, game: Game, privacy: Privacy, terms: Terms };
 // Ages 3 to 5 have their own screens
-const LITTLE = { home: LittleHome, subject: LittleWorld, lesson: LittleLesson, lgames: LittleGames, lgame: LittleGame, ldraw: LittleDraw, lage: LittleAge, lmusic: LittleMusic, lsong: LittleSong, lpark: LittlePark, lstick: LittleStickers, lgrown: LittleGrown, lask: LittleAsk }, CALM = ['home', 'subject', 'lgames', 'lstick', 'lpark', 'lage', 'lmusic', 'lsong'], NOLIMIT = ['lgrown', 'lask'];
+const LITTLE = { home: LittleHome, subject: LittleWorld, lesson: LittleLesson, lgames: LittleGames, lgame: LittleGame, ldraw: LittleDraw, lage: LittleAge, lmusic: LittleMusic, lbooks: LittleBooks, lread: LittleRead, lsong: LittleSong, lpark: LittlePark, lstick: LittleStickers, lgrown: LittleGrown, lask: LittleAsk }, CALM = ['home', 'subject', 'lgames', 'lstick', 'lpark', 'lage', 'lmusic', 'lsong', 'lbooks'], NOLIMIT = ['lgrown', 'lask'];
 const FULL = ['home', 'levels', 'subject'], PLAIN = ['auth', 'account', 'plans', 'checkout', 'privacy', 'terms'], MEMBER = ['account', 'checkout'];
 const STORE = 'little-shelf';
 const load = () => { try { return { ...blank(), ...JSON.parse(localStorage.getItem(STORE)) }; } catch { return blank(); } };
@@ -33,7 +33,7 @@ export default function App() {
   // After logging in, scores earned before logging in are kept too
   const enter = useCallback(d => {
     off.current = d.now - Date.now(); setMe(d);
-    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, ...(mine ? Object.fromEntries(['park', 'child', 'turn', 'kid', 'limit', 'time', 'extra', 'played', 'slips'].filter(k => l[k] !== undefined).map(k => [k, typeof l[k] === 'object' ? { ...(s[k] || {}), ...l[k] } : l[k]])) : {}), xp: Math.max(s.xp || 0, mine ? l.xp || 0 : 0), days: { ...(mine ? l.days : {}), ...(s.days || {}) }, fav: [...new Set([...(s.fav || []), ...(mine ? l.fav || [] : [])])], at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
+    setP(l => { const s = d.progress || {}, mine = !l.by || l.by === d.user.mail, best = { ...(s.best || {}) }; if (mine) for (const [k, v] of Object.entries(l.best)) best[k] = Math.max(best[k] || 0, v); dirty.current = true; return { ...blank(), ...(Object.keys(s).length || !mine ? s : l), best, ...(mine ? Object.fromEntries(['park', 'child', 'turn', 'kid', 'limit', 'time', 'extra', 'played', 'slips', 'books'].filter(k => l[k] !== undefined).map(k => [k, typeof l[k] === 'object' ? { ...(s[k] || {}), ...l[k] } : l[k]])) : {}), xp: Math.max(s.xp || 0, mine ? l.xp || 0 : 0), days: { ...(mine ? l.days : {}), ...(s.days || {}) }, fav: [...new Set([...(s.fav || []), ...(mine ? l.fav || [] : [])])], at: (mine ? l.at : null) ?? s.at ?? null, by: d.user.mail }; });
   }, []);
   const refresh = useCallback(async () => { const d = await api('GET', '/me'); off.current = d.now - Date.now(); setMe(d); return d; }, []);
   // The lessons work even when log-in is not available

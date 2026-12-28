@@ -15,7 +15,7 @@ import './front.css';
 import './home.css';
 // The friend who welcomes each age, and what that age learns
 export const HOST = ['bunny', 'dog', 'monkey', 'owl', 'lion', 'elephant'];
-const ABOUT = ['ABC, counting, songs, stories and games', 'Reading, adding and the world around us', 'Fractions, grammar and living things', 'Math, English, science and history', 'Algebra, essays and lab science', 'Get ready for college and work'];
+const ABOUT = ['ABC, counting, reading, songs and games', 'Reading, adding and the world around us', 'Fractions, grammar and living things', 'Math, English, science and history', 'Algebra, essays and lab science', 'Get ready for college and work'];
 const lessonsIn = i => i ? AGES[i].sub.reduce((t, s) => t + s.ch.length, 0) : AGES[0].sub.reduce((t, _, s) => t + everyLesson(s).length, 0);
 export const pct = (P, i) => { const all = i ? AGES[i].sub.flatMap((s, x) => s.ch.map((_, c) => [x, c])) : AGES[0].sub.flatMap((_, x) => lessons(x, P.kid || 3).map(c => [x, c])), d = all.filter(([s, c]) => passed(P, key(i, s, c))).length; return [d, all.length]; };
 export const Cap = () => <svg className="capp" viewBox="0 0 120 70" aria-hidden="true"><path d="M30 34v20q30 16 60 0V34z" fill="#4527b0" /><path d="M60 4L4 28l56 24 56-24z" fill="#6a47e8" /><path d="M60 4L4 28l56 8 56-8z" fill="#8465f5" /><path d="M60 28q34 0 40 8v18" stroke="#ffc83d" strokeWidth="4" fill="none" /><circle cx="100" cy="57" r="6" fill="#ffc83d" /></svg>;
